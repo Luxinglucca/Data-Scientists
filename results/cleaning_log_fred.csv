@@ -1,0 +1,8 @@
+step,rows_affected,note
+series files read,102,of 102 files
+raw rows,53550,
+dropped: missing value ('.' or blank),51,
+dropped: non-numeric value or unparseable date,0,
+dropped: impossible values,0,rate outside 0-100 or employment <= 0
+dropped: duplicate series-months,0,
+rows written,53499,"102 series, 1976-01 to 2026-09"
