@@ -1,9 +1,23 @@
 source,dimension,check,status,detail
-all,accuracy,raw files match recorded SHA-256,PASS,2 verified; changed: none
+all,accuracy,raw files match recorded SHA-256,PASS,104 verified; changed: none
 all,completeness,every raw file has a checksum,PASS,no checksum for: none
 all,completeness,every checksum has a file,PASS,missing files: none
-FRED,completeness,raw files found,FAIL,no files matching fred_*_raw.csv
-NOAA,accuracy,every line is 94 characters and parseable,PASS,0 malformed lines of 12810
+FRED,completeness,unemployment: series for all 50 states + DC,PASS,51/51 states; missing: none
+FRED,consistency,unemployment: same latest month in every series,PASS,latest months: 2026-09
+FRED,completeness,unemployment: covers analysis window start (1990-01),PASS,latest first-observation: 1976-01
+FRED,timeliness,unemployment: latest observation within 120 days,PASS,"latest 2026-09, 96 days ago"
+FRED,completeness,nonfarm: series for all 50 states + DC,PASS,51/51 states; missing: none
+FRED,consistency,nonfarm: same latest month in every series,PASS,latest months: 2026-09
+FRED,completeness,nonfarm: covers analysis window start (1990-01),PASS,latest first-observation: 1990-01
+FRED,timeliness,nonfarm: latest observation within 120 days,PASS,"latest 2026-09, 96 days ago"
+FRED,completeness,missing-value placeholders ('.'),INFO,51 across 51 series
+FRED,accuracy,all values numeric,PASS,0 non-numeric values
+FRED,accuracy,unemployment rate within 0-30%,WARN,range 1.7 to 30.5
+FRED,accuracy,nonfarm employment positive,PASS,min 195.7
+FRED,consistency,no duplicate dates,PASS,0 duplicates
+FRED,consistency,no gaps in monthly sequence,PASS,0 missing months; series: none
+FRED,consistency,dates are valid and first-of-month,PASS,"0 unparseable, 0 not on the 1st"
+NOAA,accuracy,every line has the 94-character data layout and parses,PASS,0 malformed lines of 12810
 NOAA,consistency,element code is 02 (average temperature) and division 0,PASS,"elements ['02'], divisions ['0']"
 NOAA,consistency,non-state codes present (regions/national),INFO,"48 codes, e.g. 101, 102, 103, 104, 105, 106 ... (+42 more); removed in cleaning"
 NOAA,completeness,state codes 001-050 present,PASS,50 present; absent: none (049 Hawaii and DC are expected to be absent)
@@ -15,20 +29,20 @@ NOAA,accuracy,values within NOAA's documented range (-50..140 F),PASS,observed -
 NOAA,accuracy,values plausible for state averages (-40..100 F),PASS,observed -14.1 to 89.2
 NOAA,accuracy,July warmer than January in every state-year,PASS,0 exceptions of 6474
 NOAA,consistency,same latest month for every state,PASS,latest months: 2026-10
-NOAA,timeliness,latest state-month within 100 days,PASS,"latest 2026-10, 48 days ago"
+NOAA,timeliness,latest state-month within 100 days,PASS,"latest 2026-10, 66 days ago"
 NOAA,timeliness,download date and NOAA file version recorded,PASS,climdiv-tmpcst-v1.0.0-20261105 downloaded 2026-11-18T04:55:29+00:00
 FEMA,completeness,expected columns present,PASS,missing: none
-FEMA,completeness,row and disaster counts,INFO,"70,571 rows, 5,283 distinct disasters (one row per county/area)"
+FEMA,completeness,row and disaster counts,INFO,"70,599 rows, 5,286 distinct disasters (one row per county/area)"
 FEMA,completeness,key columns populated,PASS,blank %: none
 FEMA,consistency,state values are 50 states + DC,INFO,"2488 rows in territories/other: PR=2116, MP=97, VI=87, AS=76, MH=53, FM=31, GU=27, PW=1; dropped in cleaning"
 FEMA,completeness,all 50 states + DC have declarations,PASS,missing: none
 FEMA,accuracy,incidentBeginDate parses as a date,PASS,0 unparseable (blank ones counted above)
-FEMA,accuracy,incident begin dates between 1953 and today,PASS,range 1953-05-02 to 2026-10-16
+FEMA,accuracy,incident begin dates between 1953 and today,PASS,range 1953-05-02 to 2026-10-22
 FEMA,accuracy,incident end not before begin,WARN,2 rows
 FEMA,accuracy,declaration date not before incident begin,INFO,153 rows declared before incident began (normal for anticipatory emergency declarations)
-FEMA,accuracy,declarationType in DR/EM/FM/FS,PASS,"counts: DR=46724, EM=21683, FM=2164"
+FEMA,accuracy,declarationType in DR/EM/FM/FS,PASS,"counts: DR=46742, EM=21692, FM=2165"
 FEMA,consistency,no duplicate id values,PASS,"0 duplicate ids, 0 fully identical rows"
 FEMA,consistency,one fipsStateCode per state,PASS,states with >1 code: none
 FEMA,consistency,one incident begin date per disaster within a state,PASS,0 disaster-states have several begin dates (month assignment may differ across county rows)
-FEMA,timeliness,latest declaration within 180 days,PASS,latest declaration 2026-10-17
-FEMA,timeliness,FEMA's lastRefresh within 60 days of today,PASS,lastRefresh 2026-10-21
+FEMA,timeliness,latest declaration within 180 days,PASS,latest declaration 2026-10-27
+FEMA,timeliness,FEMA's lastRefresh within 60 days of today,PASS,lastRefresh 2026-11-13
