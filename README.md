@@ -33,7 +33,7 @@ Severe weather and declared disasters disrupt local economies, but it is less cl
 
 Each stage is a separate, single-purpose Python script tied together by a Snakemake workflow, so the whole project runs from raw downloads to results with one command. Raw data is committed unmodified with SHA-256 checksums and download dates, and every later stage writes to a separate folder.
 
-**Integrated dataset.** The integrated panel (`data/integrated/state_month_panel.csv`) has one row per state per month from January 1990 to September 2026 (51 jurisdictions x 441 months = 22,491 rows). Its columns are state, year-month, unemployment rate, nonfarm employment, average temperature (°F), and the number of distinct FEMA-declared disasters that began in that state-month. FEMA county rows were collapsed to state-months by counting unique disaster numbers, and state-months with no declaration were kept with a count of zero. The post-integration quality report found no duplicate keys, full month coverage, and plausible value ranges, and it documents the gaps that come from the sources themselves (DC has no NOAA temperature record, Hawaii's temperature record starts after 1990, and one month of unemployment rates is missing across all states).
+**Integrated dataset.** The integrated panel (`data/integrated/state_month_panel.csv`) has one row per state per month from January 1990 to September 2026 (51 jurisdictions x 441 months = 22,491 rows). Its columns are state, year-month, unemployment rate, nonfarm employment, average temperature (°F), and two counts of distinct FEMA-declared disasters that began in that state-month (all incident types, and weather-related types only). FEMA county rows were collapsed to state-months by counting unique disaster numbers, and state-months with no declaration were kept with a count of zero. The post-integration quality report found no duplicate keys, full month coverage, and plausible value ranges, and it documents the gaps that come from the sources themselves (DC has no NOAA temperature record, Hawaii's temperature record starts after 1990, and one month of unemployment rates is missing across all states).
 
 **Findings.** > **TODO (Yash):** 2 to 3 sentences with the headline numeric results from the analysis (for example the strongest lagged correlation, and whether disaster months differ from non-disaster months). Add a sentence on the main limitation: separating weather effects from underlying economic conditions.
 
@@ -60,8 +60,6 @@ All three datasets are stored in the repository under [`data/`](data/). The [Sto
 
 ### 2. NOAA NCEI: statewide average temperature (nClimDiv)
 
-> **TODO (Helen):** confirm the figures below against `raw_quality_report.md` and your cleaning log.
-
 - **Source:** NOAA National Centers for Environmental Information, [U.S. Climate Divisional Database (nClimDiv)](https://www.ncei.noaa.gov/pub/data/cirs/climdiv/), file `climdiv-tmpcst` (statewide monthly average temperature). Citation: Vose, R. S., et al. (2014), doi:10.7289/V5M32STR.
 - **Location:** raw file [`data/raw/noaa_climdiv_tmpcst_raw.txt`](data/raw/noaa_climdiv_tmpcst_raw.txt) with metadata in [`noaa_climdiv_tmpcst_raw.meta.json`](data/raw/noaa_climdiv_tmpcst_raw.meta.json); cleaned file [`data/cleaned/noaa_state_monthly_temperature_cleaned.csv`](data/cleaned/noaa_state_monthly_temperature_cleaned.csv).
 - **Raw structure:** a fixed-width text file. Each line is one state and one year, with 12 monthly values in degrees Fahrenheit.
@@ -81,13 +79,13 @@ All three datasets are stored in the repository under [`data/`](data/). The [Sto
 - **Coverage:** declarations from May 1953 through October 2026.
 - **Legal and ethical constraints:** public data under the OpenFEMA Terms and Conditions. We cite the dataset URL and our download date, do not use FEMA logos, and include this required statement: *This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.* The data is updated continuously, so we committed the exact file we used and recorded its checksum.
 - **Relation to the questions:** provides the disaster exposure for questions 2 and 3.
-- **Handling in integration:** territories are dropped because FRED and NOAA do not cover them, and county rows are collapsed to unique disasters per state-month using the month of `incident_begin_date`.
+- **Handling in integration:** territories are dropped because FRED and NOAA do not cover them, and county rows are collapsed to unique disasters per state-month using the month of `incident_begin_date`. Two counts are produced: all incident types, and weather-related types only (used for research question 2).
 
 ### Integrated dataset
 
 - **File:** [`data/integrated/state_month_panel.csv`](data/integrated/state_month_panel.csv), built by [`scripts/integrate_data.py`](scripts/integrate_data.py).
 - **Linkage key:** state postal code + `year_month` (`YYYY-MM`). FRED is the base table (one row per state-month), and NOAA and FEMA are left-joined onto it with a one-to-one validation, so any duplicate key stops the script.
-- **Columns:** `state`, `year_month`, `unemployment_rate`, `nonfarm_employment_thousands`, `avg_temp_f`, `fema_declarations`.
+- **Columns:** `state`, `year_month`, `nonfarm_employment_thousands`, `unemployment_rate`, `avg_temp_f`, `fema_declarations` (distinct disasters that began in the state-month, all incident types), and `fema_weather_declarations` (the same count restricted to weather-related incident types).
 - **Size:** 22,491 rows (51 jurisdictions x 441 months, 1990-01 to 2026-09).
 
 ### Storage and organization
@@ -120,7 +118,7 @@ Two assessments were run, one before integration and one after. Reports are in [
 
 Script: [`scripts/assess_raw_quality.py`](scripts/assess_raw_quality.py). Outputs: [`results/raw_quality_report.md`](results/raw_quality_report.md) and [`results/raw_quality_checks.csv`](results/raw_quality_checks.csv).
 
-> **TODO (Helen):** The assessment ran on all three sources (generated 2026-12-06): 39 checks passed, 3 returned warnings, none failed, and 5 are informational. All 104 raw files (102 FRED series files, the NOAA file, and the FEMA file) matched their recorded SHA-256 checksums, and every raw file has a checksum and vice versa.
+The assessment ran on all three sources (generated 2026-12-06): 39 checks passed, 3 returned warnings, none failed, and 5 are informational. All 104 raw files (102 FRED series files, the NOAA file, and the FEMA file) matched their recorded SHA-256 checksums, and every raw file has a checksum and vice versa.
 
 **Accuracy.** FRED: all values are numeric, nonfarm employment is positive in every series, and unemployment rates range from 1.7% to 30.5%. The top of that range, Nevada in April 2020, exceeded our 30% check threshold and raised a warning, but it reflects the pandemic-era peak and is a real value, so we kept it. NOAA: none of the 12,810 lines were malformed, values range from -14.1°F to 89.2°F (inside NOAA's documented range), and July was warmer than January in all 6,474 state-years. FEMA: every incident begin date parsed and falls between 1953 and 2026, and declaration types are limited to DR, EM, and FM. Two FEMA rows have an end date before the begin date (set to missing in cleaning), and 153 were declared before the incident began, which is normal for anticipatory emergency declarations.
 
@@ -209,7 +207,7 @@ Several extensions would strengthen the analysis. First, lagged correlations and
 - **NOAA's state codes are numeric, and older documentation is out of date.** Older NOAA documents list code 49 as unused, while NOAA's current readme lists Hawaii as 49 and Alaska as 50. We confirmed the current mapping against the readme and the temperature values. (Helen)
 - **Gaps that come from the sources.** DC has no NOAA data, Alaska and Hawaii start later, and one month of unemployment rates is missing for every state. We report these in the quality assessment rather than filling them. (Helen)
 - **Scheduling.** Exams and recruiting made it hard to align schedules, so we moved the code deadlines to after Thanksgiving break and relied on video calls and group chat. (Yash)
-- **Learning GitHub.** Most of us were new to pull requests and pushing from VS Code, so experienced members took over repository management. We also hit authentication and upload-timeout errors on the first large push. (Yash, Helen)
+- **Learning GitHub.** Most of us were new to pull requests and pushing from VS Code, so experienced members took over repository management. We also hit authentication and upload-timeout errors on the first large push. (Yash)
 - **Ethics and citation.** This was our first project requiring full source citation and license review, so we documented licenses and citations early in [`docs/data_sources_and_licenses.md`](docs/data_sources_and_licenses.md). (Sam)
 
 ## Reproducing
