@@ -20,6 +20,12 @@ STATES = set(
     "AL AK AZ AR CA CO CT DE DC FL GA HI ID IL IN IA KS KY LA ME MD MA MI MN MS MO "
     "MT NE NV NH NJ NM NY NC ND OH OK OR PA RI SC SD TN TX UT VT VA WA WV WI WY".split()
 )
+# FEMA incident types treated as weather-related. Edit this set to change the definition.
+WEATHER_INCIDENT_TYPES = {
+    "Severe Storm", "Hurricane", "Flood", "Snowstorm", "Severe Ice Storm", "Tornado",
+    "Winter Storm", "Tropical Storm", "Coastal Storm", "Freezing", "Straight-Line Winds",
+    "Mud/Landslide", "Drought", "Typhoon",
+}
 
 # NOAA climate-division state codes: alphabetical 1-48 (contiguous states), 50 = Alaska
 _NOAA_ORDER = (
@@ -65,10 +71,12 @@ def load_fema():
     # Anchor to when the incident began; fall back to the cleaned year_month
     begin = fema["incident_begin_date"].astype(str).str[:7]
     fema["year_month"] = begin.where(begin.str.fullmatch(r"\d{4}-\d{2}"), fema["year_month"])
-    return (
-        fema.groupby(KEYS)["disaster_number"].nunique()
-        .rename("fema_declarations").reset_index()
+    total = fema.groupby(KEYS)["disaster_number"].nunique().rename("fema_declarations")
+    weather = (
+        fema[fema["incident_type"].isin(WEATHER_INCIDENT_TYPES)]
+        .groupby(KEYS)["disaster_number"].nunique().rename("fema_weather_declarations")
     )
+    return pd.concat([total, weather], axis=1).fillna(0).astype(int).reset_index()
 
 
 def main():
@@ -83,7 +91,8 @@ def main():
 
     panel = fred.merge(noaa, on=KEYS, how="left", validate="one_to_one")
     panel = panel.merge(fema, on=KEYS, how="left", validate="one_to_one")
-    panel["fema_declarations"] = panel["fema_declarations"].fillna(0).astype(int)
+    for col in ("fema_declarations", "fema_weather_declarations"):
+        panel[col] = panel[col].fillna(0).astype(int)
     panel = panel.sort_values(KEYS).reset_index(drop=True)
 
     OUT_FILE.parent.mkdir(parents=True, exist_ok=True)
