@@ -151,22 +151,34 @@ The assessment ran 21 checks on the integrated panel (run on 2026-12-06), and al
 
 Cleaning scripts: [`clean_fred.py`](scripts/clean_fred.py), [`clean_noaa.py`](scripts/clean_noaa.py), [`clean_fema.py`](scripts/clean_fema.py), with shared helpers in [`common.py`](scripts/common.py). Each writes a cleaning log to [`results/`](results/): [FRED](results/cleaning_log_fred.csv), [NOAA](results/cleaning_log_noaa.csv), [FEMA](results/cleaning_log_fema.csv).
 
-> **TODO (Helen):** complete the table from your three cleaning logs. One row per operation, naming the quality issue it addresses. Rows marked [confirm] are what we expect from the plan and need checking against the logs.
+All three cleaning scripts read only from `data/raw/`, never modify it, and write a cleaned file to `data/cleaned/` plus a step-by-step log to `results/` that records how many rows each operation affected. The integration script then applies the remaining steps that depend on more than one source. Each operation below targets an issue found in the pre-integration assessment.
 
 | Source | Operation | Issue addressed | Result |
 |---|---|---|---|
-| FRED | Read all 102 series files and stack into one long table | Data split across 102 files | 53,550 raw rows |
-| FRED | Drop rows with a missing value (`.` or blank) | Missing observations | 51 rows dropped |
-| FRED | Drop rows with a non-numeric value or unparseable date | Syntactic errors | 0 rows dropped |
-| FRED | Drop impossible values (rate outside 0 to 100, employment ≤ 0) | Accuracy | 0 rows dropped |
-| FRED | Drop duplicate series-months | Consistency | 0 rows dropped; 53,499 rows written |
-| NOAA | Parse fixed-width file into one row per state-month [confirm] | Wide format, 12 months per line | [TODO] |
-| NOAA | Treat -99.90 as missing [confirm] | Missing-value sentinel | [TODO] |
-| NOAA | Cut to the common end month [confirm] | Timeliness / provisional months | [TODO] |
-| FEMA | Parse dates and derive `year_month` [confirm] | Inconsistent date formats | [TODO] |
-| FEMA | Remove non-weather incident types and territories [confirm which] | Out-of-scope rows | [TODO] |
+| FRED | Read all 102 series files and stack them into one long table with `series_id`, `measure`, `seasonal_adjustment`, `year_month`, `value` | Data split across 102 files | 53,550 raw rows |
+| FRED | Drop rows with a missing value (`.` or blank) | Missing observations (October 2025 unemployment) | 51 rows dropped |
+| FRED | Drop non-numeric values and unparseable dates | Syntactic errors | 0 dropped |
+| FRED | Drop impossible values (rate outside 0 to 100%, employment ≤ 0) | Accuracy | 0 dropped |
+| FRED | Drop duplicate series-months | Consistency | 0 dropped; 53,499 rows written (1976-01 to 2026-09) |
+| NOAA | Parse 94-character fixed-width lines into state-year records | Fixed-width format, 12 months per line | 12,810 records, 0 malformed |
+| NOAA | Drop regional, national, and special-region codes | Non-state rows | 6,336 records dropped |
+| NOAA | Reshape the 12 monthly columns into one row per state-month | Wide format | 77,688 state-months |
+| NOAA | Drop the -99.90 missing-value flag | Missing-value sentinel | 100 dropped (months not yet observed in the latest year) |
+| NOAA | Check documented range (-50 to 140°F) and duplicate state-months | Accuracy, consistency | 0 dropped; 77,588 rows written (50 state codes, 1895-01 to 2026-10) |
+| FEMA | Check duplicate IDs and missing disaster number, state, or incident begin date | Consistency, completeness | 0 dropped |
+| FEMA | Drop rows outside the 50 states + DC | Territories have no FRED or NOAA data | 2,488 dropped (PR 2,116; MP 97; VI 87; AS 76; MH 53; FM 31; GU 27; PW 1) |
+| FEMA | Set an incident end date to missing when it is before the begin date | Accuracy | 2 values changed |
+| FEMA | Check unparseable dates and dates in the future or before 1948 | Accuracy | 0 dropped; 68,083 rows written (5,095 disasters, 1953-05 to 2026-10) |
+| Integration | Map NOAA numeric state codes and FRED series IDs to postal codes | Different state identifiers in each source | 51 jurisdictions linked |
+| Integration | Collapse FEMA county rows to unique disasters per state-month, using the month of the incident begin date | One row per county; many rows per disaster | `fema_declarations` and `fema_weather_declarations` |
+| Integration | Cut the panel to the earliest common end month | Sources end in different months | 1990-01 to 2026-09 |
 
-> **TODO (Helen):** add 1 to 2 sentences on any decision a reader might question (for example, why FRED's missing month is not imputed, or whether non-weather FEMA incident types such as COVID-19 are excluded before integration or at the analysis stage).
+**Decisions a reader might question.**
+
+- *Missing values were not imputed.* DC has no NOAA temperature record, Hawaii's starts in January 1991, and October 2025 unemployment rates were never collected. These are real gaps in the sources, and the integrated quality report documents them rather than hiding them.
+- *Extreme but real values were kept.* The unemployment peak of 30.5% (Nevada, April 2020) is a genuine pandemic value, so cleaning removes only impossible values.
+- *Non-weather disasters were kept in the cleaned FEMA file.* Cleaning removed territories but not incident types, so the cleaned file still includes categories such as Biological (COVID-19, 7,674 rows), Fire, and Earthquake. Dropping them early would lose information other analyses might want. Instead, the integrated panel carries two counts: `fema_declarations` (every incident type) and `fema_weather_declarations`, which counts only weather-related types (Severe Storm, Hurricane, Flood, Snowstorm, Severe Ice Storm, Tornado, Winter Storm, Tropical Storm, Coastal Storm, Freezing, Straight-Line Winds, Mud/Landslide, Drought, and Typhoon). The weather count answers research question 2. Fire is excluded because wildfires are only partly weather-driven, and the definition is a single editable set in `scripts/integrate_data.py`.
+- *FEMA months follow the incident start.* A declaration is assigned to the month the incident began, not the month it was declared, because the question is about the effect of the event on employment, and declarations can come weeks later (or, for anticipatory emergencies, earlier).
 
 ## Findings
 
