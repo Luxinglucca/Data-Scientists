@@ -1,0 +1,271 @@
+# How Weather and Disasters Affect State Employment
+
+> **Before the final release:** run `grep -n "TODO" README.md` and make sure nothing is left. Every `TODO` has an owner in parentheses. Delete these instruction blockquotes as you finish each section. Word limits are in HTML comments at the top of each section (invisible on GitHub).
+
+## Contributors
+
+- Helen Tur ([@turhelen](https://github.com/turhelen)) — NOAA acquisition, raw quality assessment, cleaning, integration, integrated quality assessment
+- Sam Wessel ([@Sam-Wessel](https://github.com/Sam-Wessel)) — FRED and OpenFEMA acquisition, licensing and ethics
+- Lucas [TODO (Lucas): last name] ([@Luxinglucca](https://github.com/Luxinglucca)) — workflow automation, reproducibility, releases
+- Yash [TODO (Yash): last name] ([@ghaiyash](https://github.com/ghaiyash)) — analysis, documentation, project management
+
+> **TODO (everyone):** confirm your name spelling. ORCIDs are optional.
+
+Individual contributions are visible in the [Git commit history](../../commits/main). A detailed contribution statement is in the [Contribution statement](#contribution-statement) section below.
+
+## Summary
+
+<!-- 500-600 words -->
+
+Severe weather and declared disasters disrupt local economies, but it is less clear how large the effect on jobs is, how long it lasts, and whether it differs by season or region. This project asks whether extreme temperatures and federally declared disasters are associated with changes in state unemployment and nonfarm employment.
+
+**Research questions**
+
+1. Are months with extreme temperature in a state associated with changes in that state's unemployment rate and nonfarm employment in the following 1 to 6 months?
+2. Are FEMA-declared weather-related disasters (hurricanes, floods, severe storms, etc.) associated with changes in state employment compared with months without disasters?
+3. Do these associations differ by season or by region?
+
+**Approach.** This is a data curation project, so most of the effort went into the chain that feeds the analysis: acquisition with integrity checks, a pre-integration quality assessment, cleaning that addresses the issues found, integration, a post-integration quality assessment, and only then analysis. We combined three public sources that share a state and year-month key:
+
+- **FRED** (Federal Reserve Bank of St. Louis): monthly unemployment rate and total nonfarm employment for the 50 states and DC, originally produced by the U.S. Bureau of Labor Statistics (102 series).
+- **NOAA NCEI nClimDiv:** monthly statewide average temperature, 1895 to present.
+- **OpenFEMA:** Disaster Declarations Summaries, one row per declared county or area.
+
+Each stage is a separate, single-purpose Python script tied together by a Snakemake workflow, so the whole project runs from raw downloads to results with one command. Raw data is committed unmodified with SHA-256 checksums and download dates, and every later stage writes to a separate folder.
+
+**Integrated dataset.** The integrated panel (`data/integrated/state_month_panel.csv`) has one row per state per month from January 1990 to September 2026 (51 jurisdictions x 441 months = 22,491 rows). Its columns are state, year-month, unemployment rate, nonfarm employment, average temperature (°F), and the number of distinct FEMA-declared disasters that began in that state-month. FEMA county rows were collapsed to state-months by counting unique disaster numbers, and state-months with no declaration were kept with a count of zero. The post-integration quality report found no duplicate keys, full month coverage, and plausible value ranges, and it documents the gaps that come from the sources themselves (DC has no NOAA temperature record, Hawaii's temperature record starts after 1990, and one month of unemployment rates is missing across all states).
+
+**Findings.** > **TODO (Yash):** 2 to 3 sentences with the headline numeric results from the analysis (for example the strongest lagged correlation, and whether disaster months differ from non-disaster months). Add a sentence on the main limitation: separating weather effects from underlying economic conditions.
+
+> **TODO (Yash):** after the findings are in, check this section is 500 to 600 words.
+
+## Data profile
+
+<!-- max 2000 words -->
+
+All three datasets are stored in the repository under [`data/`](data/). The [Storage and organization](#storage-and-organization) section below describes the folder layout and naming conventions. Licenses and required citations for each source are also documented in [`docs/data_sources_and_licenses.md`](docs/data_sources_and_licenses.md).
+
+### 1. FRED: state unemployment rate and total nonfarm employment
+
+> **TODO (Sam):** review and correct this subsection, and fill in the raw file column names and the download dates (from the `.meta.json` file).
+
+- **Source:** [FRED](https://fred.stlouisfed.org), Federal Reserve Bank of St. Louis, republishing data from the U.S. Bureau of Labor Statistics (LAUS and CES programs).
+- **What we used:** two monthly series for each of the 50 states and DC, 102 series in total. Series IDs encode the state: the first two letters are the state postal code, and the suffix identifies the measure (`UR` = unemployment rate, `NA` = total nonfarm employment).
+- **Location:** raw files are in [`data/raw/`](data/raw/) as one CSV per series (for example [`fred_ilur_raw.csv`](data/raw/fred_ilur_raw.csv) and [`fred_ilna_raw.csv`](data/raw/fred_ilna_raw.csv)), with download metadata in [`fred_raw.meta.json`](data/raw/fred_raw.meta.json). The cleaned file is [`data/cleaned/fred_state_monthly_cleaned.csv`](data/cleaned/fred_state_monthly_cleaned.csv).
+- **Raw structure:** 53,550 rows across 102 files. [TODO (Sam): raw column names.]
+- **Cleaned structure:** long format, 53,499 rows, with columns `series_id`, `measure`, `seasonal_adjustment`, `year_month`, `value`. All series are seasonally adjusted. Unemployment rate is in percent and nonfarm employment is in thousands of persons.
+- **Coverage:** unemployment rate from 1976-01 and nonfarm employment from 1990-01, through 2026-09. The analysis window starts in January 1990, when both measures are available.
+- **Legal and ethical constraints:** FRED's own terms restrict redistributing FRED content, but the BLS series we use are labeled public domain on FRED, so committing them is permitted. Citation is requested ("Source: U.S. Bureau of Labor Statistics, retrieved from FRED, Federal Reserve Bank of St. Louis"). Any series that was not public domain would be downloaded at run time instead of committed. [TODO (Sam): confirm you checked all 102.] FRED blocked our download script at first because of how the script identified itself; see [Challenges](#challenges).
+- **Relation to the questions:** provides the outcome variables (unemployment and employment) for all three questions.
+
+### 2. NOAA NCEI: statewide average temperature (nClimDiv)
+
+> **TODO (Helen):** confirm the figures below against `raw_quality_report.md` and your cleaning log.
+
+- **Source:** NOAA National Centers for Environmental Information, [U.S. Climate Divisional Database (nClimDiv)](https://www.ncei.noaa.gov/pub/data/cirs/climdiv/), file `climdiv-tmpcst` (statewide monthly average temperature). Citation: Vose, R. S., et al. (2014), doi:10.7289/V5M32STR.
+- **Location:** raw file [`data/raw/noaa_climdiv_tmpcst_raw.txt`](data/raw/noaa_climdiv_tmpcst_raw.txt) with metadata in [`noaa_climdiv_tmpcst_raw.meta.json`](data/raw/noaa_climdiv_tmpcst_raw.meta.json); cleaned file [`data/cleaned/noaa_state_monthly_temperature_cleaned.csv`](data/cleaned/noaa_state_monthly_temperature_cleaned.csv).
+- **Raw structure:** a fixed-width text file. Each line is one state and one year, with 12 monthly values in degrees Fahrenheit.
+- **Cleaned structure:** one row per state-month with columns `noaa_state_code`, `year`, `month`, `year_month`, `avg_temp_f`. The cleaned file has 77,588 rows covering 50 NOAA state codes from 1895-01 to 2026-10.
+- **State codes:** NOAA uses its own numeric codes, 1 (Alabama) through 48 (Wyoming) alphabetically, plus 49 (Hawaii) and 50 (Alaska). They are mapped to postal codes in [`scripts/integrate_data.py`](scripts/integrate_data.py). DC is not covered.
+- **Coverage notes:** Alaska's record starts in 1925, and Hawaii's temperature record starts later than the contiguous states. Missing months are flagged in the raw file with -99.90 and treated as missing. [TODO (Helen): confirm Hawaii's start month from the cleaned file.]
+- **Legal and ethical constraints:** U.S. government data, free to use. NOAA gives no warranty on accuracy, and users are responsible for judging fitness for use. We cite the dataset DOI.
+- **Relation to the questions:** provides the weather exposure (temperature) for questions 1 and 3.
+
+### 3. OpenFEMA: Disaster Declarations Summaries (v2)
+
+> **TODO (Sam):** review this subsection, and fill in the download date and checksum from `fema_declarations_raw.meta.json`.
+
+- **Source:** [OpenFEMA Disaster Declarations Summaries v2](https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2), Federal Emergency Management Agency.
+- **Location:** raw file [`data/raw/fema_declarations_raw.csv`](data/raw/fema_declarations_raw.csv) with metadata in [`fema_declarations_raw.meta.json`](data/raw/fema_declarations_raw.meta.json); cleaned file [`data/cleaned/fema_declarations_cleaned.csv`](data/cleaned/fema_declarations_cleaned.csv).
+- **Structure:** one row per declared county or area within a disaster, not one row per disaster. About 70,571 rows covering about 5,283 disasters at the time of our download. Columns include `disaster_number`, `declaration_type`, `state`, `fips_state_code`, `fips_county_code`, `designated_area`, `incident_type`, `declaration_date`, `incident_begin_date`, `incident_end_date`, and flags for the Individual, Public Assistance, and Hazard Mitigation programs (`ih_`, `ia_`, `pa_`, `hm_program_declared`), plus a derived `year_month`.
+- **Coverage:** declarations from May 1953 through October 2026.
+- **Legal and ethical constraints:** public data under the OpenFEMA Terms and Conditions. We cite the dataset URL and our download date, do not use FEMA logos, and include this required statement: *This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.* The data is updated continuously, so we committed the exact file we used and recorded its checksum.
+- **Relation to the questions:** provides the disaster exposure for questions 2 and 3.
+- **Handling in integration:** territories are dropped because FRED and NOAA do not cover them, and county rows are collapsed to unique disasters per state-month using the month of `incident_begin_date`.
+
+### Integrated dataset
+
+- **File:** [`data/integrated/state_month_panel.csv`](data/integrated/state_month_panel.csv), built by [`scripts/integrate_data.py`](scripts/integrate_data.py).
+- **Linkage key:** state postal code + `year_month` (`YYYY-MM`). FRED is the base table (one row per state-month), and NOAA and FEMA are left-joined onto it with a one-to-one validation, so any duplicate key stops the script.
+- **Columns:** `state`, `year_month`, `unemployment_rate`, `nonfarm_employment_thousands`, `avg_temp_f`, `fema_declarations`.
+- **Size:** 22,491 rows (51 jurisdictions x 441 months, 1990-01 to 2026-09).
+
+### Storage and organization
+
+The data are tabular files (CSV, plus one fixed-width text file for NOAA). Raw files are never modified, and each workflow stage writes to its own folder. File names are lowercase and descriptive.
+
+```
+data/raw/          unmodified downloads, .meta.json files, checksums.sha256
+data/cleaned/      cleaned per-source files
+data/integrated/   joined state-month panel
+scripts/           one script per workflow stage (plus shared common.py)
+results/           quality reports, cleaning logs, analysis tables, figures
+docs/              licenses, data dictionary, metadata
+Snakefile, requirements.txt, LICENSE, README.md
+```
+
+> **TODO (Yash):** the original project plan also described a SQLite database and separate `build_state_id_map.py` and `join_datasets.py` scripts. The pipeline as built uses CSV files and `integrate_data.py`. Either add the SQLite load step, or keep this section as is and add one sentence explaining the change.
+
+### Data lifecycle
+
+> **TODO (Yash):** 2 to 4 sentences relating the project to a lifecycle model from Module 1 (for example, map acquire, assess, clean, integrate, analyze, and preserve/share onto the model). The assignment requires this.
+
+## Data quality
+
+<!-- 500-1000 words; must cover accuracy, completeness, timeliness, consistency -->
+
+Two assessments were run, one before integration and one after. Reports are in [`results/`](results/).
+
+### Pre-integration assessment
+
+Script: [`scripts/assess_raw_quality.py`](scripts/assess_raw_quality.py). Outputs: [`results/raw_quality_report.md`](results/raw_quality_report.md) and [`results/raw_quality_checks.csv`](results/raw_quality_checks.csv).
+
+> **TODO (Helen):** summarize the raw report, one short paragraph per dimension (accuracy, completeness, timeliness, consistency), with the key numbers for each source. Then add 3 to 4 sentences on why integration is feasible (shared state and month keys, overlapping 1990 to 2026 window). Mention known issues such as FRED's missing values (51 rows), NOAA's -99.90 flags, and FEMA's county-level rows, COVID-19 rows, and territories.
+
+### Post-integration assessment
+
+Script: [`scripts/assess_integrated_quality.py`](scripts/assess_integrated_quality.py). Outputs: [`results/integrated_quality_report.md`](results/integrated_quality_report.md) and [`results/integrated_quality_checks.csv`](results/integrated_quality_checks.csv).
+
+> **TODO (Helen):** update the check count after the final rerun, then keep or revise the summaries below.
+
+- **Accuracy:** unemployment rates fall between 1.7% and 30.5%, employment is positive in every row, monthly mean temperatures fall between -12.8°F and 89.2°F, and FEMA counts are non-negative (max 38 per state-month). Summer is warmer than winter (71.8°F vs 32.7°F), which confirms that months were aligned correctly across sources.
+- **Completeness:** all 50 states and DC are present, and the panel has exactly 51 x 441 rows. Unemployment rate is missing for 0.23% of rows, which is one month across all 51 jurisdictions [TODO (Helen): name the month and the cause]. Nonfarm employment has no missing values. Temperature is missing for about 4% of rows, all from DC (not covered by NOAA) and the early Hawaii months.
+- **Timeliness:** there are no gaps in the monthly sequence, and the panel ends in 2026-09. [TODO (Helen): FRED and NOAA's most recent values are provisional and can be revised; mention this.]
+- **Consistency:** there are no duplicate state-month keys, every `year_month` is in `YYYY-MM` format, all state codes are valid postal codes, and every jurisdiction has the same number of months.
+
+**Why this shows the integration worked:** > **TODO (Helen):** 3 to 4 sentences. Use: one-to-one join validation passed, no duplicate keys, nearly all non-DC state-months matched a NOAA temperature record, every gap traces to a known source limitation rather than a failed join, and the seasonal sanity check confirms month alignment.
+
+## Data cleaning
+
+<!-- max 1000 words -->
+
+Cleaning scripts: [`clean_fred.py`](scripts/clean_fred.py), [`clean_noaa.py`](scripts/clean_noaa.py), [`clean_fema.py`](scripts/clean_fema.py), with shared helpers in [`common.py`](scripts/common.py). Each writes a cleaning log to [`results/`](results/): [FRED](results/cleaning_log_fred.csv), [NOAA](results/cleaning_log_noaa.csv), [FEMA](results/cleaning_log_fema.csv).
+
+> **TODO (Helen):** complete the table from your three cleaning logs. One row per operation, naming the quality issue it addresses. Rows marked [confirm] are what we expect from the plan and need checking against the logs.
+
+| Source | Operation | Issue addressed | Result |
+|---|---|---|---|
+| FRED | Read all 102 series files and stack into one long table | Data split across 102 files | 53,550 raw rows |
+| FRED | Drop rows with a missing value (`.` or blank) | Missing observations | 51 rows dropped |
+| FRED | Drop rows with a non-numeric value or unparseable date | Syntactic errors | 0 rows dropped |
+| FRED | Drop impossible values (rate outside 0 to 100, employment ≤ 0) | Accuracy | 0 rows dropped |
+| FRED | Drop duplicate series-months | Consistency | 0 rows dropped; 53,499 rows written |
+| NOAA | Parse fixed-width file into one row per state-month [confirm] | Wide format, 12 months per line | [TODO] |
+| NOAA | Treat -99.90 as missing [confirm] | Missing-value sentinel | [TODO] |
+| NOAA | Cut to the common end month [confirm] | Timeliness / provisional months | [TODO] |
+| FEMA | Parse dates and derive `year_month` [confirm] | Inconsistent date formats | [TODO] |
+| FEMA | Remove non-weather incident types and territories [confirm which] | Out-of-scope rows | [TODO] |
+
+> **TODO (Helen):** add 1 to 2 sentences on any decision a reader might question (for example, why FRED's missing month is not imputed, or whether non-weather FEMA incident types such as COVID-19 are excluded before integration or at the analysis stage).
+
+## Findings
+
+<!-- ~500 words; at least one visualization is required -->
+
+> **TODO (Yash and Sam):** write about 500 words covering the results for each research question, with numeric results (correlation coefficients, lags, sample sizes, differences between disaster and non-disaster months). Embed at least one figure saved in `results/`, for example `![Figure 1: caption](results/figure_name.png)`, and link the analysis script and any result tables. State the main limitation: associations are not causal, and economic conditions can drive employment independently of weather.
+
+## Future work
+
+<!-- ~500-1000 words -->
+
+> **TODO (Yash):** edit this draft and add lessons learned.
+
+Several extensions would strengthen the analysis. First, lagged correlations and temperature anomalies (deviations from each state's own historical average, rather than raw temperatures) would remove the large baseline differences between states and seasons, and would better isolate unusual weather. Second, the disaster question could be refined by restricting FEMA declarations to weather-related incident types and by comparing employment changes during and after disaster months against matched months without disasters. Third, the biggest threat to any claim about weather effects is confounding by the broader economy, so a next step is to adjust employment for national and regional economic trends, for example by subtracting the national employment change or including state and year fixed effects. Fourth, county-level data would make the disaster analysis more precise, because a declaration for one county affects a state's employment only slightly. Finally, NOAA and FRED values for recent months are provisional and may be revised, so rerunning the pipeline against later releases would test how stable the results are.
+
+**Lessons learned.** > **TODO (all):** one or two sentences each on what you would do differently (for example, testing on a clean machine earlier, or agreeing on file formats before writing scripts).
+
+## Challenges
+
+<!-- ~500 words -->
+
+> **TODO (Yash):** trim to about 500 words and check that attributions are right.
+
+- **FRED blocked our download script.** The site rejected requests that identified as a script. Changing how the script identifies itself fixed it, and all 102 series downloaded. (Sam)
+- **FRED's terms restrict redistribution.** We confirmed that the BLS series we use are labeled public domain, which allows committing them. Any series that is not public domain would be downloaded at run time instead. (Sam)
+- **Checksums failed on a fresh Windows clone.** Git was changing line endings in the raw files. Adding a [`.gitattributes`](.gitattributes) file fixed this, and the workflow cannot delete or re-download raw data that already exists. (Lucas)
+- **Python and package versions.** `requirements.txt` pins package versions that need a recent Python, and a default macOS Python (3.9) could not install them. We document the Python version we tested (see [Reproducing](#reproducing)). (Helen)
+- **NOAA's state codes are numeric, and older documentation is out of date.** Older NOAA documents list code 49 as unused, while NOAA's current readme lists Hawaii as 49 and Alaska as 50. We confirmed the current mapping against the readme and the temperature values. (Helen)
+- **Gaps that come from the sources.** DC has no NOAA data, Alaska and Hawaii start later, and one month of unemployment rates is missing for every state. We report these in the quality assessment rather than filling them. (Helen)
+- **Scheduling.** Exams and recruiting made it hard to align schedules, so we moved the code deadlines to after Thanksgiving break and relied on video calls and group chat. (Yash)
+- **Learning GitHub.** Most of us were new to pull requests and pushing from VS Code, so experienced members took over repository management. We also hit authentication and upload-timeout errors on the first large push. (Yash, Helen)
+- **Ethics and citation.** This was our first project requiring full source citation and license review, so we documented licenses and citations early in [`docs/data_sources_and_licenses.md`](docs/data_sources_and_licenses.md). (Sam)
+
+## Reproducing
+
+> **TODO (Lucas):** verify every step on a fresh clone, on both Windows and macOS, before the release. The steps below assume the Snakefile covers the whole pipeline through analysis. The current Snakefile stops at cleaning, so add rules for integration, the integrated quality check, and analysis first.
+
+**Requirements:** Git, and Python 3.12 (tested with 3.12.11). The pinned package versions in [`requirements.txt`](requirements.txt) need a recent Python, so older versions such as 3.9 will fail at install time. No API keys are needed.
+
+1. Clone the repository and check out the release:
+
+   ```bash
+   git clone https://github.com/Luxinglucca/Data-Scientists.git
+   cd Data-Scientists
+   git checkout final-project
+   ```
+
+2. Create and activate an environment with Python 3.12 (conda shown; any Python 3.12 environment works):
+
+   ```bash
+   conda create -n datasci python=3.12 -y
+   conda activate datasci
+   ```
+
+3. Install the dependencies:
+
+   ```bash
+   pip install -r requirements.txt
+   ```
+
+4. Run the full workflow from the project root:
+
+   ```bash
+   snakemake --cores 1
+   ```
+
+   The workflow runs these stages in order, each as a separate script in [`scripts/`](scripts/):
+
+   | Stage | Script | Output |
+   |---|---|---|
+   | Acquire | `acquire_fred.py`, `acquire_noaa.py`, `acquire_fema.py` | `data/raw/` |
+   | Assess raw quality | `assess_raw_quality.py` | `results/raw_quality_report.md` |
+   | Clean | `clean_fred.py`, `clean_noaa.py`, `clean_fema.py` | `data/cleaned/` |
+   | Integrate | `integrate_data.py` | `data/integrated/state_month_panel.csv` |
+   | Assess integrated quality | `assess_integrated_quality.py` | `results/integrated_quality_report.md` |
+   | Analyze | [TODO (Yash): script name] | `results/` |
+
+5. Verify raw data integrity: [TODO (Sam): give the exact checksum verification command for `data/raw/checksums.sha256`, for both macOS/Linux and Windows].
+
+**Notes:** raw data files are committed to the repository, and the acquisition scripts do not overwrite or re-download raw files that already exist, so results can be reproduced exactly. [TODO (Lucas): add the expected run time and how to force a re-download if someone wants fresh data.]
+
+## Contribution statement
+
+- **Helen:** NOAA acquisition ([`acquire_noaa.py`](scripts/acquire_noaa.py)), pre-integration quality assessment ([`assess_raw_quality.py`](scripts/assess_raw_quality.py)), cleaning scripts for all three sources, the integration script ([`integrate_data.py`](scripts/integrate_data.py)), the post-integration quality assessment ([`assess_integrated_quality.py`](scripts/assess_integrated_quality.py)), and the Data quality and Data cleaning sections.
+- **Sam:** FRED and OpenFEMA acquisition scripts with checksums and download dates, renaming the FEMA raw file to follow our naming rules, license and citation documentation in [`docs/`](docs/), and the ethics sections. [TODO (Sam): add anything new from this week.]
+- **Lucas:** [`Snakefile`](Snakefile), [`requirements.txt`](requirements.txt), [`.gitattributes`](.gitattributes), fresh-clone testing, the Reproducing section, and the project releases. [TODO (Lucas): add anything new from this week.]
+- **Yash:** project plan and status report management, modeling exploration, the analysis, the data dictionary and metadata, and the Summary, Findings, and Future work sections. [TODO (Yash): add anything new from this week.]
+
+## Licenses
+
+> **TODO (Sam):** add a `LICENSE` file for the code (for example MIT) and state the license for documentation and derived data. Source data keeps its original terms: BLS data on FRED is public domain with citation requested, NOAA data is U.S. government data, and OpenFEMA data is covered by the OpenFEMA Terms and Conditions (with the non-endorsement statement in the [Data profile](#3-openfema-disaster-declarations-summaries-v2)). Link the license files here.
+
+## Metadata and data documentation
+
+> **TODO (Yash):** add the data dictionary, for example [`docs/data_dictionary.md`](docs/data_dictionary.md), covering every column of the integrated panel and the cleaned files. Add one machine-readable metadata file in a standard format (DCAT, DataCite, or Schema.org JSON), for example `docs/metadata.json`, and link both here.
+
+## References
+
+> **TODO (Sam):** confirm the exact citation text for each source and fill in the retrieval dates from the `.meta.json` files. **TODO (Lucas):** add every package from `requirements.txt` that the scripts use.
+
+**Data**
+
+- Vose, R. S., et al. (2014). *NOAA Monthly U.S. Climate Divisional Database (NClimDiv)*. NOAA National Centers for Environmental Information. https://doi.org/10.7289/V5M32STR. Retrieved [date].
+- Federal Emergency Management Agency. *OpenFEMA Dataset: Disaster Declarations Summaries, v2*. https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2. Retrieved [date]. This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.
+- U.S. Bureau of Labor Statistics. *Unemployment Rate* and *All Employees: Total Nonfarm* series for the 50 states and DC, retrieved from FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org. Retrieved [date].
+
+**Software**
+
+- Mölder, F., et al. (2021). Sustainable data analysis with Snakemake. *F1000Research, 10*, 33. https://doi.org/10.12688/f1000research.29032.2
+- McKinney, W. (2010). Data structures for statistical computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61.
+- Python Software Foundation. *Python* (version 3.12). https://www.python.org
+- [TODO (Lucas): remaining packages from `requirements.txt`, with versions.]
