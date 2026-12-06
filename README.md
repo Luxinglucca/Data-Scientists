@@ -9,9 +9,6 @@
 - Lucas [TODO (Lucas): last name] ([@Luxinglucca](https://github.com/Luxinglucca)) — workflow automation, reproducibility, releases
 - Yash [TODO (Yash): last name] ([@ghaiyash](https://github.com/ghaiyash)) — analysis, documentation, project management
 
-> **TODO (everyone):** confirm your name spelling. ORCIDs are optional.
-
-Individual contributions are visible in the [Git commit history](../../commits/main). A detailed contribution statement is in the [Contribution statement](#contribution-statement) section below.
 
 ## Summary
 
@@ -137,11 +134,11 @@ Script: [`scripts/assess_integrated_quality.py`](scripts/assess_integrated_quali
 The assessment ran 21 checks on the integrated panel (run on 2026-12-06), and all 21 passed. The panel has 22,491 rows: 51 jurisdictions (50 states plus DC) x 441 months, January 1990 to September 2026.
 
 - **Accuracy:** unemployment rates range from 1.7% to 30.5%, which is the Nevada peak of April 2020 and a real value. Nonfarm employment is positive in every row (195.7 to 18,163.0 thousand), monthly mean temperatures range from -12.8°F to 89.2°F, and FEMA declaration counts are non-negative (maximum 38 distinct disasters in one state-month). Summer months average 71.7°F and winter months 33.3°F, which confirms that months line up correctly across sources.
-- **Completeness:** all 50 states and DC are present, and the panel has exactly 51 x 441 rows. Nonfarm employment has no missing values. Unemployment rate is missing for 0.23% of rows (51 rows): a single month, October 2025, for every jurisdiction. The Bureau of Labor Statistics could not collect the October household survey during the 43-day federal government shutdown and did not collect it retroactively, so no state unemployment rates exist for that month. Nonfarm employment for October 2025 is complete because BLS published establishment survey data with the November release. We left the gap unfilled rather than imputing it. Temperature is missing for 2.01% of rows (453 of 22,491): all 441 months for DC, which NOAA does not cover, and Hawaii's first 12 months (1990), because Hawaii's NOAA record starts in January 1991.
-- **Timeliness:** the monthly sequence has no gaps (441 of 441 months), and the latest month, 2026-09, has both FRED measures for every jurisdiction and a temperature value for 50 of 51 (all but DC). The panel ends in September 2026 because FRED ends then, even though NOAA and FEMA run through October. The most recent FRED and NOAA values are provisional and may be revised, so the last months of the panel are less certain than earlier ones. (The recency check is measured against the run date and will fail if this pipeline is rerun after September 2027.)
+- **Completeness:** all 50 states and DC are present with exactly 51 x 441 rows, and nonfarm employment has no missing values. Unemployment rate is missing for 0.23% of rows: October 2025 for every jurisdiction, because BLS could not collect the household survey during the 43-day federal shutdown. Temperature is missing for 2.01% of rows (453): all of DC, which NOAA does not cover, and Hawaii's 12 months of 1990, before its NOAA record begins in January 1991. We left these gaps unfilled rather than imputing them.
+- **Timeliness:** the monthly sequence has no gaps (441 of 441 months). The panel ends in September 2026 because FRED ends then, even though NOAA and FEMA run through October, and the most recent FRED and NOAA values are provisional and may be revised.
 - **Consistency:** there are no duplicate state-month keys, every `year_month` is in `YYYY-MM` format, all state codes are valid postal codes, and every jurisdiction has the same 441 months. The join-coverage checks confirm that 99.95% of non-DC state-months matched a NOAA temperature record, and that at least one FEMA-declared disaster began in 12.2% of state-months, a plausible share given that most state-months have no disaster.
 
-**Why this shows the integration worked:** the join was validated as one-to-one, so any duplicate state-month key would have stopped the script, and the report found none. Nearly every non-DC state-month (99.95%) matched a NOAA temperature record, which would be impossible if the state mapping or the month alignment were wrong. The seasonal check (summer 71.7°F vs winter 33.3°F) independently confirms that months line up, and every variable falls in a plausible range. Each remaining gap traces to a documented limitation of a source rather than a failed join: NOAA's lack of DC data, Hawaii's later start, and the missing October 2025 survey. Because those gaps are left as missing values rather than filled in, any analysis built on the panel can see exactly where data is absent.
+**Why this shows the integration worked:** the one-to-one join validation would have stopped the script on any duplicate key, and none occurred. 99.95% of non-DC state-months matched a NOAA temperature record, which would not happen if the state mapping or month alignment were wrong, and the summer-vs-winter check (71.7°F vs 33.3°F) confirms that months line up. Every remaining gap traces to a documented source limitation (DC, Hawaii's later start, October 2025) rather than a failed join, and the gaps stay visible as missing values.
 
 ## Data cleaning
 
@@ -281,6 +278,8 @@ Several extensions would strengthen the analysis. First, lagged correlations and
 
 - Vose, R. S., et al. (2014). *NOAA Monthly U.S. Climate Divisional Database (NClimDiv)*. NOAA National Centers for Environmental Information. https://doi.org/10.7289/V5M32STR. Retrieved [date].
 - Federal Emergency Management Agency. *OpenFEMA Dataset: Disaster Declarations Summaries, v2*. https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2. Retrieved [date]. This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.
+- U.S. Bureau of Labor Statistics. *2025 lapse in appropriations: revised release dates and notices*. https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm
+- NOAA National Centers for Environmental Information. *nClimDiv state readme* (state code list). https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/state-readme.txt
 - U.S. Bureau of Labor Statistics. *Unemployment Rate* and *All Employees: Total Nonfarm* series for the 50 states and DC, retrieved from FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org. Retrieved [date].
 
 **Software**
