@@ -65,7 +65,7 @@ def drop_stale_checksums():
     sums = read_checksums()
     keep = {n: d for n, d in sums.items() if (RAW_DIR / n).exists()}
     if len(keep) != len(sums):
-        CHECKSUM_FILE.write_text("".join(f"{d}  {n}\n" for n, d in sorted(keep.items())), newline="\n"
+        CHECKSUM_FILE.write_text("".join(f"{d}  {n}\n" for n, d in sorted(keep.items())), newline="\n")
         print("Removed checksum lines for missing files: " + ", ".join(sorted(set(sums) - set(keep))))
 
 
