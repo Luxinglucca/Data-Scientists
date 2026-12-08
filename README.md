@@ -177,8 +177,6 @@ All three cleaning scripts read only from `data/raw/`, never modify it, and writ
 
 ## Future work
 
-<!-- ~500-1000 words -->
-
 While we believe this project establishes a strong foundation for understanding the relationship that exists between extreme weather and employment, there are a number of opportunities to expand the scope of our analysis, improve granularity, and implement more statistics. 
 
 The most apparent limitation of our analysis is the difficulty we had in measuring the effects of weather from other broad economic conditions (i.e. 2008 GFC, COVID Pandemic). Our dataset spans 36 years of recessions, expansions, etc. While our methodology accounts for differences in states and months, it does not control for these types of conditions. Future work could integrate additional economic indicators like GDP growth, interest rates, and national unemployment figures to adjust our findings and come to more robust conclusions. 
