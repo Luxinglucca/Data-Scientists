@@ -137,8 +137,6 @@ The assessment ran 21 checks on the integrated panel (run on 2026-12-06), and al
 
 ## Data cleaning
 
-<!-- max 1000 words -->
-
 Cleaning scripts: [`clean_fred.py`](scripts/clean_fred.py), [`clean_noaa.py`](scripts/clean_noaa.py), [`clean_fema.py`](scripts/clean_fema.py), with shared helpers in [`common.py`](scripts/common.py). Each writes a cleaning log to [`results/`](results/): [FRED](results/cleaning_log_fred.csv), [NOAA](results/cleaning_log_noaa.csv), [FEMA](results/cleaning_log_fema.csv).
 
 All three cleaning scripts read only from `data/raw/`, never modify it, and write a cleaned file to `data/cleaned/` plus a step-by-step log to `results/` that records how many rows each operation affected. The integration script then applies the remaining steps that depend on more than one source. Each operation below targets an issue found in the pre-integration assessment.
@@ -171,7 +169,7 @@ All three cleaning scripts read only from `data/raw/`, never modify it, and writ
 - *FEMA months follow the incident start.* A declaration is assigned to the month the incident began, not the month it was declared, because the question is about the effect of the event on employment, and declarations can come weeks later (or, for anticipatory emergencies, earlier).
 
 ## Findings
-> **TODO (Yash and Sam):** write about 500 words covering the results for each research question, with numeric results (correlation coefficients, lags, sample sizes, differences between disaster and non-disaster months). Embed at least one figure saved in `results/`, for example `![Figure 1: caption](results/figure_name.png)`, and link the analysis script and any result tables. State the main limitation: associations are not causal, and economic conditions can drive employment independently of weather.
+Script: (findings.py)
 
 To evaluate the relationship between extreme weather conditions / natural disasters and state labor markets, we examined changes in unemployment and nonfarm employment over a one- to six-month period following such conditions. To accomplish this, extreme temperatures were defined as temperatures in the upper or lower 10% quantiles of historical temperatures for a given state-month combination. The results tables are listed as follows, and all are expressed in percentage-point differences relative to comparable months with "normal" weather (middle 80% or no natural disaster): (region_employment_results.csv), (region_unemployment_results.csv), (season_employment_results.csv), (season_unemployment_results.csv), (season_region_results.csv), (unemployment_results.csv). Changes are also measured cumulatively from the month preceding the event to each subsequent month, rather than as month-to-month changes.
 
@@ -183,9 +181,9 @@ More interestingly, the findings indicate that extreme heat was associated with 
 **Research Question 2: FEMA-Declared Weather Disasters**
 The FEMA disaster table indicates that weather disasters are associated with weaker short-term employment growth. During the disaster month, relative nonfarm employment growth was -0.063% on average, while unemployment increased by 0.11%. Employment growth also remained weaker one, two, and three months after a disaster, with differences of -0.035%, -0.059%, and -0.035%, respectively. However, the association flips to positive during months four and five, likely reflecting economic recovery and reconstruction following disasters such as hurricanes, tornadoes, and floods.
 
-The figure above visualizes these overall relationships over time. The dashed horizontal line represents no difference between an event month and the comparison months. Positive values in the unemployment panel indicate a weaker labor market, while positive values in the employment panel indicate a stronger labor market. The frequent fluctuations around zero illustrate the lack of a consistent, sustained negative association.
-
 ![Figure 1: Extreme Weather Effects on Employment in Months 0-6](results/weather_employment.png)
+
+The figure above visualizes these overall relationships over time. The dashed horizontal line represents no difference between an event month and the comparison months. Positive values in the unemployment panel indicate a weaker labor market, while positive values in the employment panel indicate a stronger labor market. The frequent fluctuations around zero illustrate the lack of a consistent, sustained negative association.
 
 **Research Question 3: Seasonal and Regional Differences**
 The regional and seasonal employment / unemployment tables reveal considerably more variation than the aggregate results. One month following extreme heat, employment growth in the South was lower by 0.148%, while unemployment grew by 0.11%. Conversely, employment growth in the Midwest and West was relatively higher by 0.135% and 0.12%, respectively. Extreme cold had its largest negative regional employment association in the Northeast region, at -0.199%. Subdividing the data by region indicates that the analysis is considerably strengthened by greater granularity, highlighting a direct limitation of our current approach of aggregating at the state level rather than the county level.
