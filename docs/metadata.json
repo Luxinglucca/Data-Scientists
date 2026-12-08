@@ -1,0 +1,84 @@
+{
+  "@context": "https://schema.org/",
+  "@type": "Dataset",
+  "name": "State-Month Panel of Employment, Temperature, and FEMA Disaster Declarations, 1990-2026",
+  "alternateName": "state_month_panel",
+  "description": "An integrated monthly panel for the 50 U.S. states and DC, January 1990 to September 2026 (22,491 rows: 51 jurisdictions x 441 months). Each row combines the seasonally adjusted unemployment rate and total nonfarm employment (U.S. Bureau of Labor Statistics, via FRED), statewide average temperature (NOAA NCEI nClimDiv), and counts of distinct FEMA-declared disasters that began in that state and month (OpenFEMA Disaster Declarations Summaries v2), both for all incident types and for weather-related types only. Built for a course data curation project studying whether extreme temperatures and declared disasters are associated with changes in state employment.",
+  "url": "https://github.com/Luxinglucca/Data-Scientists",
+  "version": "final-project",
+  "dateCreated": "2026-12-06",
+  "inLanguage": "en",
+  "keywords": [
+    "unemployment",
+    "nonfarm employment",
+    "temperature",
+    "climate",
+    "natural disasters",
+    "FEMA disaster declarations",
+    "U.S. states",
+    "monthly panel data",
+    "data curation"
+  ],
+  "creator": [
+    {"@type": "Person", "name": "Helen Tur", "url": "https://github.com/turhelen"},
+    {"@type": "Person", "name": "Sam Wessel", "url": "https://github.com/Sam-Wessel"},
+    {"@type": "Person", "name": "Lucas Chung", "url": "https://github.com/Luxinglucca"},
+    {"@type": "Person", "name": "Yash Ghai", "url": "https://github.com/ghaiyash"}
+  ],
+  "license": "https://creativecommons.org/licenses/by/4.0/",
+  "isAccessibleForFree": true,
+  "temporalCoverage": "1990-01/2026-09",
+  "spatialCoverage": {
+    "@type": "Place",
+    "name": "United States: 50 states and the District of Columbia"
+  },
+  "distribution": [
+    {
+      "@type": "DataDownload",
+      "name": "state_month_panel.csv",
+      "encodingFormat": "text/csv",
+      "contentUrl": "https://github.com/Luxinglucca/Data-Scientists/blob/main/data/integrated/state_month_panel.csv"
+    }
+  ],
+  "variableMeasured": [
+    {"@type": "PropertyValue", "name": "state", "description": "Two-letter postal code of the state or DC. Part of the primary key."},
+    {"@type": "PropertyValue", "name": "year_month", "description": "Calendar month in YYYY-MM format. Part of the primary key."},
+    {"@type": "PropertyValue", "name": "nonfarm_employment_thousands", "description": "All employees, total nonfarm, seasonally adjusted (FRED series <ST>NA).", "unitText": "thousands of persons", "minValue": 195.7, "maxValue": 18163.0},
+    {"@type": "PropertyValue", "name": "unemployment_rate", "description": "Unemployment rate, seasonally adjusted (FRED series <ST>UR). Missing for October 2025 because BLS did not collect it during the federal shutdown.", "unitText": "percent", "minValue": 1.7, "maxValue": 30.5},
+    {"@type": "PropertyValue", "name": "avg_temp_f", "description": "Statewide average monthly temperature from NOAA nClimDiv. Missing for DC (not covered) and Hawaii in 1990 (record starts 1991-01).", "unitText": "degrees Fahrenheit", "minValue": -12.8, "maxValue": 89.2},
+    {"@type": "PropertyValue", "name": "fema_declarations", "description": "Number of distinct FEMA disasters whose incident began in this state and month, all incident types.", "unitText": "count", "minValue": 0, "maxValue": 38},
+    {"@type": "PropertyValue", "name": "fema_weather_declarations", "description": "Number of distinct FEMA disasters whose incident began in this state and month, weather-related incident types only.", "unitText": "count", "minValue": 0, "maxValue": 5}
+  ],
+  "isBasedOn": [
+    {
+      "@type": "Dataset",
+      "name": "Unemployment Rate (<ST>UR) and All Employees: Total Nonfarm (<ST>NA) for the 50 states and DC",
+      "creator": {"@type": "Organization", "name": "U.S. Bureau of Labor Statistics"},
+      "publisher": {"@type": "Organization", "name": "Federal Reserve Bank of St. Louis (FRED)"},
+      "url": "https://fred.stlouisfed.org/",
+      "license": "Public Domain: Citation Requested"
+    },
+    {
+      "@type": "Dataset",
+      "name": "NOAA Monthly U.S. Climate Divisional Database (NClimDiv), statewide average temperature (climdiv-tmpcst)",
+      "creator": {"@type": "Organization", "name": "NOAA National Centers for Environmental Information"},
+      "identifier": "https://doi.org/10.7289/V5M32STR",
+      "url": "https://www.ncei.noaa.gov/pub/data/cirs/climdiv/",
+      "dateModified": "2026-11-05"
+    },
+    {
+      "@type": "Dataset",
+      "name": "OpenFEMA Dataset: Disaster Declarations Summaries - v2",
+      "creator": {"@type": "Organization", "name": "Federal Emergency Management Agency (FEMA)"},
+      "url": "https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2",
+      "license": "https://www.fema.gov/about/openfema/terms-conditions",
+      "dateModified": "2026-11-13",
+      "disambiguatingDescription": "This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA."
+    }
+  ],
+  "subjectOf": {
+    "@type": "CreativeWork",
+    "name": "Data dictionary",
+    "url": "https://github.com/Luxinglucca/Data-Scientists/blob/main/docs/data_dictionary.md"
+  }
+}
