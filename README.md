@@ -12,9 +12,7 @@
 
 ## Summary
 
-<!-- 500-600 words -->
-
-Severe weather and declared disasters disrupt local economies, but it is less clear how large the effect on jobs is, how long it lasts, and whether it differs by season or region. This project asks whether extreme temperatures and federally declared disasters are associated with changes in state unemployment and nonfarm employment.
+We know that severe weather has the power to disrupt economies across a wide breadth of regions; however, it is somewhat unclear how jobs are affected by severe weather, how long these effects can last, and whether it differs by season or region in the United States. The purpose of this project is to determine whether extreme temperatures and weather disasters as declared by FEMA are associated with changes in state unemployment and nonfarm employment figures. 
 
 **Research questions**
 
