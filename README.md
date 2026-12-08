@@ -44,15 +44,14 @@ All three datasets are stored in the repository under [`data/`](data/). The [Sto
 
 ### 1. FRED: state unemployment rate and total nonfarm employment
 
-> **TODO (Sam):** review and correct this subsection, and fill in the raw file column names and the download dates (from the `.meta.json` file).
-
 - **Source:** [FRED](https://fred.stlouisfed.org), Federal Reserve Bank of St. Louis, republishing data from the U.S. Bureau of Labor Statistics (LAUS and CES programs).
 - **What we used:** two monthly series for each of the 50 states and DC, 102 series in total. Series IDs encode the state: the first two letters are the state postal code, and the suffix identifies the measure (`UR` = unemployment rate, `NA` = total nonfarm employment).
 - **Location:** raw files are in [`data/raw/`](data/raw/) as one CSV per series (for example [`fred_ilur_raw.csv`](data/raw/fred_ilur_raw.csv) and [`fred_ilna_raw.csv`](data/raw/fred_ilna_raw.csv)), with download metadata in [`fred_raw.meta.json`](data/raw/fred_raw.meta.json). The cleaned file is [`data/cleaned/fred_state_monthly_cleaned.csv`](data/cleaned/fred_state_monthly_cleaned.csv).
-- **Raw structure:** 53,550 rows across 102 files. [TODO (Sam): raw column names.]
+- **Download:** 2026-11-19 (22:34–22:37 UTC) by `scripts/acquire_fred.py`; per-series URLs, timestamps, and SHA-256 checksums are in `fred_raw.meta.json`.
+- **Raw structure:** 53,550 rows across 102 files. Each file has two columns: observation_date (first day of the month) and the series ID (for example ILUR), as exported by FRED.
 - **Cleaned structure:** long format, 53,499 rows, with columns `series_id`, `measure`, `seasonal_adjustment`, `year_month`, `value`. All series are seasonally adjusted. Unemployment rate is in percent and nonfarm employment is in thousands of persons.
 - **Coverage:** unemployment rate from 1976-01 and nonfarm employment from 1990-01, through 2026-09. The analysis window starts in January 1990, when both measures are available.
-- **Legal and ethical constraints:** FRED's own terms restrict redistributing FRED content, but the BLS series we use are labeled public domain on FRED, so committing them is permitted. Citation is requested ("Source: U.S. Bureau of Labor Statistics, retrieved from FRED, Federal Reserve Bank of St. Louis"). Any series that was not public domain would be downloaded at run time instead of committed. [TODO (Sam): confirm you checked all 102.] FRED blocked our download script at first because of how the script identified itself; see [Challenges](#challenges).
+- **Legal and ethical constraints:** FRED's own terms restrict redistributing FRED content, but the BLS series we use are labeled public domain on FRED, so committing them is permitted. Citation is requested ("Source: U.S. Bureau of Labor Statistics, retrieved from FRED, Federal Reserve Bank of St. Louis"). Any series that was not public domain would be downloaded at run time instead of committed. All 102 series come from the same BLS release (State Employment and Unemployment). We checked the FRED series pages for ILUR, CANA, TXUR, and NYNA, and each is tagged "Public Domain: Citation Requested." FRED blocked our download script at first because of how the script identified itself; see [Challenges](#challenges).
 - **Relation to the questions:** provides the outcome variables (unemployment and employment) for all three questions.
 
 ### 2. NOAA NCEI: statewide average temperature (nClimDiv)
@@ -67,8 +66,6 @@ All three datasets are stored in the repository under [`data/`](data/). The [Sto
 - **Relation to the questions:** provides the weather exposure (temperature) for questions 1 and 3.
 
 ### 3. OpenFEMA: Disaster Declarations Summaries (v2)
-
-> **TODO (Sam):** review this subsection, and fill in the download date and checksum from `fema_declarations_raw.meta.json`.
 
 - **Source:** [OpenFEMA Disaster Declarations Summaries v2](https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2), Federal Emergency Management Agency.
 - **Location:** raw file [`data/raw/fema_declarations_raw.csv`](data/raw/fema_declarations_raw.csv) with metadata in [`fema_declarations_raw.meta.json`](data/raw/fema_declarations_raw.meta.json); cleaned file [`data/cleaned/fema_declarations_cleaned.csv`](data/cleaned/fema_declarations_cleaned.csv).
