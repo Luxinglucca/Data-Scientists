@@ -1,7 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-df = pd.read_csv("state_month_panel.csv") # ADD data/
+df = pd.read_csv("data/state_month_panel.csv") 
 df["date"] = pd.to_datetime(df["year_month"])
 df = df.sort_values(["state", "date"]).reset_index(drop=True)
 df["month"] = df["date"].dt.month
@@ -148,17 +148,17 @@ print("One-month unemployment rate changes by season")
 display(season_unemployment_results)
 
 # Export overall and subgroup results
-overall.to_csv("overall_results.csv", index=False)
-subgroups.to_csv("season_region_results.csv", index=False)
+overall.to_csv("results/overall_results.csv", index=False)
+subgroups.to_csv("results/season_region_results.csv", index=False)
 
 # Export individual preliminary results tables
-unemployment_results.to_csv("unemployment_results.csv")
-employment_results.to_csv("employment_results.csv")
+unemployment_results.to_csv("results/unemployment_results.csv")
+employment_results.to_csv("results/employment_results.csv")
 
 # Export regional comparisons
-region_results.to_csv("region_employment_results.csv")
-region_unemployment_results.to_csv("region_unemployment_results.csv")
+region_results.to_csv("results/region_employment_results.csv")
+region_unemployment_results.to_csv("results/region_unemployment_results.csv")
 
 # Export seasonal comparisons
-season_results.to_csv("season_employment_results.csv")
-season_unemployment_results.to_csv("season_unemployment_results.csv")
+season_results.to_csv("results/season_employment_results.csv")
+season_unemployment_results.to_csv("results/season_unemployment_results.csv")
