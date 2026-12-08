@@ -1,20 +1,8 @@
-"""Download the OpenFEMA Disaster Declarations Summaries (v2) dataset.
-
-Writes, unmodified, to data/raw/:
-    fema_declarations_raw.csv        the full dataset exactly as OpenFEMA serves it
-    fema_declarations_raw.meta.json  API endpoint and version, download time (UTC), FEMA's last refresh,
-                                     rows, SHA-256, and the citation statement FEMA requires
-and records the SHA-256 in checksums.sha256.
-
-The file comes from OpenFEMA's public full-dataset CSV link (no API key needed):
-    https://www.fema.gov/api/open/v2/DisasterDeclarationsSummaries.csv
-OpenFEMA updates this dataset continuously, so a later download can differ. That is why the copy we
-use is committed to the repo with its download time and checksum (see ProjectPlan.md, Constraints).
-
-OpenFEMA's terms ask users to cite the endpoint and version, the download date, and to state:
-    "This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA."
-
-Raw files are never overwritten: re-running skips the download unless --force is given.
+"""Downloads the full OpenFEMA Disaster Declarations Summaries (v2) dataset into
+data/raw/fema_declarations_raw.csv, and saves the download time, FEMA's last update date,
+row count, and checksum in fema_declarations_raw.meta.json.
+FEMA updates this data all the time, so we keep the exact copy we used in the repo.
+The file is skipped if it's already downloaded, unless you run it with --force.
 """
 import argparse
 import csv
@@ -77,7 +65,7 @@ def drop_stale_checksums():
     sums = read_checksums()
     keep = {n: d for n, d in sums.items() if (RAW_DIR / n).exists()}
     if len(keep) != len(sums):
-        CHECKSUM_FILE.write_text("".join(f"{d}  {n}\n" for n, d in sorted(keep.items())))
+        CHECKSUM_FILE.write_text("".join(f"{d}  {n}\n" for n, d in sorted(keep.items())), newline="\n"
         print("Removed checksum lines for missing files: " + ", ".join(sorted(set(sums) - set(keep))))
 
 
@@ -116,7 +104,7 @@ def main():
         "terms_of_use": "https://www.fema.gov/about/openfema/terms-conditions",
         "required_statement": STATEMENT,
     }
-    FEMA_META.write_text(json.dumps(meta, indent=2) + "\n")
+    FEMA_META.write_text(json.dumps(meta, indent=2) + "\n", newline="\n")
     print(f"Saved {FEMA_RAW_OUT.name}: {rows:,} rows, {n_disasters:,} disasters, sha256 {digest[:12]}...")
     return 0
 
