@@ -141,7 +141,7 @@ def assess_noaa():
     absent = sorted(NOAA_STATE_CODES - set(st["state_code"]))
     add(src, "completeness", "state codes 001-050 present", pf(set(absent) <= {"049"}, True),
         f"{st['state_code'].nunique()} present; absent: {fmt_list(absent) or 'none'} "
-        "(049 Hawaii and DC are expected to be absent)")
+        "(DC is expected to be absent; 049 Hawaii starts in 1991)")
 
     add(src, "consistency", "no duplicate state-years", pf(not st.duplicated(["state_code", "year"]).any()),
         f"{int(st.duplicated(['state_code', 'year']).sum())} duplicates")
@@ -252,7 +252,7 @@ def write_outputs():
     res = pd.DataFrame(CHECKS)
     res.to_csv(RESULTS_DIR / "raw_quality_checks.csv", index=False)
     counts = res["status"].value_counts()
-    lines = [f"# Raw data quality report", "", f"Generated {TODAY:%Y-%m-%d}. Inputs: raw files in `{RAW_DIR}` (unmodified).", "",
+    lines = [f"# Raw data quality report", "", f"Generated {TODAY:%Y-%m-%d}. Inputs: raw files in `data/raw` (unmodified).", "",
              "Summary: " + ", ".join(f"{counts.get(s, 0)} {s}" for s in ["PASS", "WARN", "FAIL", "INFO"]), ""]
     for source, g in res.groupby("source", sort=False):
         lines += [f"## {source}", "", "| Dimension | Check | Status | Detail |", "|---|---|---|---|"]

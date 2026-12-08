@@ -79,7 +79,7 @@ def record_checksum(path):
     sums = read_checksums()
     sums[path.name] = sha256_file(path)
     CHECKSUM_FILE.parent.mkdir(parents=True, exist_ok=True)
-    CHECKSUM_FILE.write_text("".join(f"{d}  {n}\n" for n, d in sorted(sums.items())))
+    CHECKSUM_FILE.write_text("".join(f"{d}  {n}\n" for n, d in sorted(sums.items())), newline="\n")
     return sums[path.name]
 
 
