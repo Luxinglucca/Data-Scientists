@@ -6,8 +6,8 @@
 
 - Helen Tur ([@turhelen](https://github.com/turhelen)) — NOAA acquisition, raw quality assessment, cleaning, integration, integrated quality assessment
 - Sam Wessel ([@Sam-Wessel](https://github.com/Sam-Wessel)) — FRED and OpenFEMA acquisition, licensing and ethics
-- Lucas [TODO (Lucas): last name] ([@Luxinglucca](https://github.com/Luxinglucca)) — workflow automation, reproducibility, releases
-- Yash [TODO (Yash): last name] ([@ghaiyash](https://github.com/ghaiyash)) — analysis, documentation, project management
+- Lucas Chung ([@Luxinglucca](https://github.com/Luxinglucca)) — workflow automation, reproducibility, releases
+- Yash Ghai ([@ghaiyash](https://github.com/ghaiyash)) — analysis, documentation, project management
 
 
 ## Summary
@@ -30,14 +30,9 @@ All of the stages and scripts are tied together using a Snakemake file, so the w
 
 **Integrated dataset.** The integrated panel (`data/integrated/state_month_panel.csv`) has one row per state per month from January 1990 to September 2026 (51 jurisdictions x 441 months = 22,491 rows). Its columns are the following: state, year-month, unemployment rate, nonfarm employment, average temperature (in Fahrenheit), and two counts of FEMA-declared disasters that began in that state / month. FEMA rows consist of all incident types constrained only to weather related events, and all the rows containing counties were collapsed to state / months by counting unique disaster numbers. The post-integration quality report found that there were no duplicate keys across the integrated set, all months were covered, and plausible values were all in domain. Additionally, the post-integration quality report documents any gaps that came from the sources (i.e. DC has no NOAA temperatures).
 
-**Findings.** > **TODO (Yash):** 2 to 3 sentences with the headline numeric results from the analysis (for example the strongest lagged correlation, and whether disaster months differ from non-disaster months). Add a sentence on the main limitation: separating weather effects from underlying economic conditions.
-
-> **TODO (Yash):** after the findings are in, check this section is 500 to 600 words.
+**Findings.** Our analysis found that extreme cold temperatures and weather-related natural disasters were generally associated with weaker employment growth, with nonfarm growth declining by 0.057 percentage points following extreme cold and 0.063 percentage point during disaster months relative to "normal" months. Conversely, extreme heat led to employment growth improvement up to 0.099 percentage points and unemployment reductions of up to 0.101 percentage points. Findings greatly varied across regions and seasons, and aggregation at the state level causes limitations in the analysis. The primary limitation is the inability to isolate extreme weather from broad macro conditions, meaning our results only show a correlation instead of causation. A detailed look at the findings is below. 
 
 ## Data profile
-
-<!-- max 2000 words -->
-
 All three datasets are stored in the repository under [`data/`](data/). The [Storage and organization](#storage-and-organization) section below describes the folder layout and naming conventions. Licenses and required citations for each source are also documented in [`docs/data_sources_and_licenses.md`](docs/data_sources_and_licenses.md).
 
 ### 1. FRED: state unemployment rate and total nonfarm employment
@@ -96,12 +91,18 @@ Snakefile, requirements.txt, LICENSE, README.md
 ```
 
 ### Data lifecycle
+Our project closely aligns with the Data Science Lifecycle Model, as we worked and closely followed the stages of problem definition, data acquisition, preparation, analysis, interpretation, and dissemination.
 
-> **TODO (Yash):** 2 to 4 sentences relating the project to a lifecycle model from Module 1 (for example, map acquire, assess, clean, integrate, analyze, and preserve/share onto the model). The assignment requires this.
+| Lifecycle Stage | Application to Our Project |
+|---|---|
+| **Problem Definition** | Established research questions surrounding the relationship between extreme weather, natural disasters, and employment outcomes. |
+| **Data Acquisition** | Collected employment, weather, and natural disaster data from FRED, NOAA, and FEMA while reviewing licensing and redistribution restrictions. |
+| **Data Cleaning and Preparation** | Standardized geographic identifiers, addressed inconsistencies, assessed missing values, and integrated datasets into a state-month panel. |
+| **Data Analysis** | Examined employment and unemployment outcomes across extreme weather events, seasons, geographic regions, and disaster months. |
+| **Interpretation and Evaluation** | Evaluated findings, identified regional and seasonal differences, and acknowledged limitations surrounding confounding economic variables and geographic granularity. |
+| **Dissemination and Preservation** | Developed visualizations, exported analytical tables as CSV files, documented our methodology, and maintained a reproducible GitHub repository with pinned dependencies and data integrity checks. |
 
 ## Data quality
-
-<!-- 500-1000 words; must cover accuracy, completeness, timeliness, consistency -->
 
 Two assessments were run, one before integration and one after. Reports are in [`results/`](results/).
 
@@ -109,17 +110,17 @@ Two assessments were run, one before integration and one after. Reports are in [
 
 Script: [`scripts/assess_raw_quality.py`](scripts/assess_raw_quality.py). Outputs: [`results/raw_quality_report.md`](results/raw_quality_report.md) and [`results/raw_quality_checks.csv`](results/raw_quality_checks.csv).
 
-The assessment ran on all three sources (generated 2026-12-06): 39 checks passed, 3 returned warnings, none failed, and 5 are informational. All 104 raw files (102 FRED series files, the NOAA file, and the FEMA file) matched their recorded SHA-256 checksums, and every raw file has a checksum and vice versa.
+The assessment ran on all three sources (generated 2026-12-06): 39 checks passed, 3 returned warnings, none failed, and 5 were informational. All 104 raw files (102 FRED series files, the NOAA file, and the FEMA file) matched their recorded SHA-256 checksums, and every raw file has a checksum and vice versa.
 
-**Accuracy.** For FRED, all of the values in the dataset were numeric, nonfarm employment was positive in every series, and unemployment rates ranged from 1.7%-30.5%. Based on these checks, the FRED data passed domain restrictions. Additionally, the 30.5% unemployment value was from Nevada in April of 2020 (beginning of COVID-19 pandemic) and was a real value that was kept after digging into it. On NOAA, none of the 12,810 lines had malformations, and temps ranged from -14.1F – 89.2F, which fell in the domain restrictions as reported by NOAA. Additionally, July was warmer than January in all 6,474 state-years. Finally, the FEMA data had incidents between 1953 and 2026, and declaration types were limited to: (i) DR, a major weather disaster declaration; (ii) EM, an emergency declaration for incidents requiring federal help; and (iii) FM, declarations for fast-moving wildfires that could quickly become a major disaster. Only two of the FEMA rows had an end date before the beginning date, which were set to missing in the cleaning process. Additionally, 153 disasters were declared before the incident began, which is normal for situations where anticipation can save lives. 
+**Accuracy.** For FRED, all values in the dataset were numeric, nonfarm employment was positive in every series, and unemployment rates ranged from 1.7% to 30.5%. Based on these checks, the FRED data satisfied domain restrictions. Additionally, the 30.5% unemployment value was from Nevada in April 2020 (the beginning of the COVID-19 pandemic) and was confirmed to be accurate and retained after further investigation. For NOAA, none of the 12,810 lines were malformed, and temperatures ranged from -14.1°F to 89.2°F, falling within the domain restrictions reported by NOAA. Additionally, July was warmer than January in all 6,474 state-years. Finally, the FEMA data contained incidents between 1953 and 2026, and declaration types were limited to (i) DR, a major weather disaster declaration; (ii) EM, an emergency declaration for incidents requiring federal help; and (iii) FM, declarations for fast-moving wildfires that could quickly become major disasters. Only two FEMA rows had end dates before their beginning dates, and these end dates were set to missing during the cleaning process. Additionally, 153 disasters were declared before the incidents began, which is normal in situations where anticipation can save lives.
 
-**Completeness.** In FRED, all 50 states and DC (51) have series and cover the analysis start. The only gaps are 51 missing-value placeholders, one in each unemployment series, all in October of 2025. For NOAA, all 50 state codes were present with no missing years, and Alaska data begins in 1925 (this raised an expected warning). The 100 missing-value flags were all in the latest year. On FEMA, key analysis columns were fully populated, and every state + DC had one declaration. The file holds 70,599 rows that encompass 5,286 disasters. 
+**Completeness.** In FRED, all 50 states and DC (51) have series that cover the start of the analysis period. The only gaps are 51 missing-value placeholders, one in each unemployment series, all in October 2025. For NOAA, all 50 state codes were present with no missing years, and Alaska's data begins in 1925 (this raised an expected warning). The 100 missing-value flags were all in the latest year. For FEMA, key analysis columns were fully populated, and every state and DC had at least one declaration. The file contains 70,599 rows that encompass 5,286 disasters.
 
-**Timeliness.** FRED's latest observation is 2026-09 in every series. NOAA's latest month is 2026-10 for every state, and the file version and download date are recorded. FEMA's latest declaration is 2026-10-27 and its last refresh was 2026-11-13. The sources end in different months, so the integrated panel is cut at the earliest end month (2026-09).
+**Timeliness.** FRED's latest observation is 2026-09 in every series. NOAA's latest month is 2026-10 for every state, and the file version and download date are recorded. FEMA's latest declaration is 2026-10-27, and its last refresh was 2026-11-13. The sources end in different months, so the integrated panel is cut off at the earliest end month (2026-09).
 
-**Consistency.** In FRED, no duplicate dates, no gaps in any month-to-month sequence, and all dates are valid. For NOAA, there are 0 duplicate state-years, the same latest month for every state, and 48 regional and national codes that cleaning is able to remove. For FEMA, no duplicate IDs and one FIPS code per state exists, but there are 2,488 territory rows and one row per county rather than per disaster. This created a unique integration challenge requiring collapsing rows. Across sources, state identifiers differ: FRED encodes the state in the series ID, NOAA uses numeric codes, and FEMA uses postal codes.
+**Consistency.** For FRED, there are no duplicate dates or gaps in any month-to-month sequence, and all dates are valid. For NOAA, there are 0 duplicate state-years, the same latest month for every state, and 48 regional and national codes that can be removed during cleaning. For FEMA, there are no duplicate IDs, and one FIPS code exists per state, but there are 2,488 territory rows and one row per county rather than per disaster. This created a unique integration challenge that required collapsing rows. Across sources, state identifiers differ: FRED encodes the state in the series ID, NOAA uses numeric codes, and FEMA uses postal codes.
 
-**Why integration is feasible.** Beneficially, all three sources can be easily linked on state and month. After mapping each source’s state identifier to a postal code, we were able to have them overlap with all 50 states and DC present in FRED and FEMA. The discrepancies outlined above could easily be handled through the cleaning process and data aggregation processes. 
+**Why integration is feasible.** Fortunately, all three sources can be easily linked by state and month. After mapping each source’s state identifier to a postal code, we were able to establish overlap across the sources, with all 50 states and DC present in FRED and FEMA. The discrepancies outlined above could easily be handled through the data cleaning and aggregation processes.
 
 ### Post-integration assessment
 
