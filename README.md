@@ -273,7 +273,13 @@ Several extensions would strengthen the analysis. First, lagged correlations and
 
 ## Licenses
 
-> **TODO (Sam):** add a `LICENSE` file for the code (for example MIT) and state the license for documentation and derived data. Source data keeps its original terms: BLS data on FRED is public domain with citation requested, NOAA data is U.S. government data, and OpenFEMA data is covered by the OpenFEMA Terms and Conditions (with the non-endorsement statement in the [Data profile](#3-openfema-disaster-declarations-summaries-v2)). Link the license files here.
+- **Code:** all scripts in this repository are released under the [MIT License](LICENSE).
+- **Documentation and derived data:** the README, the files in `docs/`, and our cleaned and integrated data files are released under [Creative Commons Attribution 4.0 (CC BY 4.0)](https://creativecommons.org/licenses/by/4.0/). The cleaned and integrated files are our own derived versions, not official data from any source agency.
+- **Source data keeps its original terms:**
+  - **FRED / BLS:** the BLS series are public domain on FRED, with citation requested. Use is also subject to the [FRED Terms of Use](https://fred.stlouisfed.org/legal/).
+  - **NOAA NCEI:** U.S. government data, free to use. NOAA provides no warranty on accuracy.
+  - **OpenFEMA:** covered by the [OpenFEMA Terms and Conditions](https://www.fema.gov/about/openfema/terms-conditions). This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.
+- Full license details and required citations for each source are in [`docs/data_sources_and_licenses.md`](docs/data_sources_and_licenses.md).
 
 ## Metadata and data documentation
 
