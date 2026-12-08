@@ -169,7 +169,7 @@ All three cleaning scripts read only from `data/raw/`, never modify it, and writ
 - *FEMA months follow the incident start.* A declaration is assigned to the month the incident began, not the month it was declared, because the question is about the effect of the event on employment, and declarations can come weeks later (or, for anticipatory emergencies, earlier).
 
 ## Findings
-Script: (findings.py)
+Script: (scripts/findings.py)
 
 To evaluate the relationship between extreme weather conditions / natural disasters and state labor markets, we examined changes in unemployment and nonfarm employment over a one- to six-month period following such conditions. To accomplish this, extreme temperatures were defined as temperatures in the upper or lower 10% quantiles of historical temperatures for a given state-month combination. The results tables are listed as follows, and all are expressed in percentage-point differences relative to comparable months with "normal" weather (middle 80% or no natural disaster): (region_employment_results.csv), (region_unemployment_results.csv), (season_employment_results.csv), (season_unemployment_results.csv), (season_region_results.csv), (unemployment_results.csv). Changes are also measured cumulatively from the month preceding the event to each subsequent month, rather than as month-to-month changes.
 
