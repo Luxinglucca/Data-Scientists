@@ -267,9 +267,9 @@ Several extensions would strengthen the analysis. First, lagged correlations and
 ## Contribution statement
 
 - **Helen:** NOAA acquisition ([`acquire_noaa.py`](scripts/acquire_noaa.py)); the pre-integration quality assessment ([`assess_raw_quality.py`](scripts/assess_raw_quality.py)), including its extension to all 102 FRED series; the cleaning scripts for all three sources ([`clean_fred.py`](scripts/clean_fred.py), [`clean_noaa.py`](scripts/clean_noaa.py), [`clean_fema.py`](scripts/clean_fema.py)); the integration script ([`integrate_data.py`](scripts/integrate_data.py)), covering state-code mapping across the three sources, FEMA county-to-state-month aggregation, and the weather-related FEMA count; the post-integration quality assessment ([`assess_integrated_quality.py`](scripts/assess_integrated_quality.py)); and the Data quality and Data cleaning sections of this README.
-- **Sam:** FRED and OpenFEMA acquisition scripts ([`acquire_fred.py`](scripts/acquire_fred.py), [`acquire_fema.py`](scripts/acquire_fema.py)) with checksums and download dates, including fixing FRED blocking the download script; renaming the FEMA raw file to follow our naming rules; re-running FEMA cleaning on the final download and updating the affected numbers in this README; license and citation documentation in [`docs/data_sources_and_licenses.md`](docs/data_sources_and_licenses.md), the [`LICENSE`](LICENSE) file, and the Licenses section; checking the FRED copyright labels; the checksum verification steps in Reproducing; and the FRED and FEMA data profiles and data references.
+- **Sam:** FRED and OpenFEMA acquisition scripts ([`acquire_fred.py`](scripts/acquire_fred.py), [`acquire_fema.py`](scripts/acquire_fema.py)) with checksums and download dates, including fixing FRED blocking the download script; renaming the FEMA raw file to follow our naming rules; re-running FEMA cleaning on the final download and updating the affected numbers in this README; license and citation documentation in [`docs/data_sources_and_licenses.md`](docs/data_sources_and_licenses.md), the [`LICENSE`](LICENSE) file, and the Licenses section; checking the FRED copyright labels; the checksum verification steps in Reproducing; and the FRED and FEMA data profiles and data references. Also did the data dictionary and metadata
 - **Lucas:** [`Snakefile`](Snakefile), [`requirements.txt`](requirements.txt), [`.gitattributes`](.gitattributes), fresh-clone testing, the Reproducing section, and the project releases. [TODO (Lucas): add anything new from this week.]
-- **Yash:** project plan and status report management, modeling exploration, the analysis, the data dictionary and metadata, and the Summary, Findings, and Future work sections. [TODO (Yash): add anything new from this week.]
+- **Yash:** project plan and status report management, modeling exploration, the analysis, and the Summary, Findings, and Future work sections. [TODO (Yash): add anything new from this week.]
 
 ## Licenses
 
@@ -283,7 +283,8 @@ Several extensions would strengthen the analysis. First, lagged correlations and
 
 ## Metadata and data documentation
 
-> **TODO (Yash):** add the data dictionary, for example [`docs/data_dictionary.md`](docs/data_dictionary.md), covering every column of the integrated panel and the cleaned files. Add one machine-readable metadata file in a standard format (DCAT, DataCite, or Schema.org JSON), for example `docs/metadata.json`, and link both here.
+- **Data dictionary:** [`docs/data_dictionary.md`](docs/data_dictionary.md) describes every column of the integrated panel and the three cleaned files, including units, value ranges, and why values are missing.
+- **Machine-readable metadata:** [`docs/metadata.json`](docs/metadata.json) describes the integrated panel in [Schema.org](https://schema.org/Dataset) Dataset format (JSON-LD), including creators, license, coverage, variables, and the three source datasets.
 
 ## References
 
