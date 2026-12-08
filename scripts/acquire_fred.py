@@ -1,20 +1,6 @@
-"""Download the FRED state employment series used in the project.
-
-For each of the 50 states + DC, two monthly, seasonally adjusted series from the U.S. Bureau of
-Labor Statistics, republished on FRED:
-    <ST>UR   unemployment rate (percent)              e.g. ILUR
-    <ST>NA   all employees, total nonfarm (thousands)  e.g. ILNA
-
-Writes, unmodified, to data/raw/:
-    fred_<series id, lowercase>_raw.csv   one file per series (102 files), exactly as FRED serves it
-    fred_raw.meta.json                    source URL, download time (UTC), rows and SHA-256 for every series
-and records each file's SHA-256 in checksums.sha256.
-
-Each file comes from FRED's public CSV download link for that series (no API key needed):
-    https://fred.stlouisfed.org/graph/fredgraph.csv?id=<SERIES>
-Requests are spaced out (one series at a time, with a pause) to be polite to FRED's servers.
-
-Raw files are never overwritten: series already on disk are skipped unless --force is given.
+"""Downloads the FRED unemployment rate (UR) and nonfarm jobs (NA) series for all 50 states and DC
+(102 files) into data/raw/, and records each file's checksum and download time.
+Files that are already downloaded are skipped unless you run it with --force.
 """
 import argparse
 import json
@@ -123,7 +109,7 @@ def main():
         time.sleep(PAUSE_SECONDS)
 
     meta["citation_format"] = CITATION
-    META.write_text(json.dumps(meta, indent=2, sort_keys=False) + "\n")
+    META.write_text(json.dumps(meta, indent=2, sort_keys=False) + "\n", newline="\n")
     print(f"FRED: {downloaded} downloaded, {skipped} already on disk (not overwritten), {len(failed)} failed")
     if failed:
         print("Failed series (re-run the script to retry them): " + ", ".join(failed))
