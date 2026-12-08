@@ -99,8 +99,6 @@ docs/              licenses, data dictionary, metadata
 Snakefile, requirements.txt, LICENSE, README.md
 ```
 
-> **TODO (Yash):** the original project plan also described a SQLite database and separate `build_state_id_map.py` and `join_datasets.py` scripts. The pipeline as built uses CSV files and `integrate_data.py`. Either add the SQLite load step, or keep this section as is and add one sentence explaining the change.
-
 ### Data lifecycle
 
 > **TODO (Yash):** 2 to 4 sentences relating the project to a lifecycle model from Module 1 (for example, map acquire, assess, clean, integrate, analyze, and preserve/share onto the model). The assignment requires this.
