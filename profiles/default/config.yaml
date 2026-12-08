@@ -1,0 +1,3 @@
+# Snakemake reads this automatically.
+# Rerun every step each time, so a fresh clone always runs the whole pipeline.
+forceall: true

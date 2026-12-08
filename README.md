@@ -211,6 +211,7 @@ Furthermore, seeing as most of this project was centered around data curation (s
 **Lessons learned.** > **TODO (all):**
 
 - **Yash.** An important lesson I learned from this project was how to work within the GitHub workspace, including how to commit files, changes, and edit things within Git itself. Working in this collaborative environment with limited experience created many hurdles for me, but enabled me to become far more familiar with the tool. Additionally another lesson I learned was getting into the habit of commenting on code aggressively. Sometimes I would get lost in my own scrips / coding because I didn't know where to find certain statements. This immensely improves reproducibility and allows for peace of mind working through the project. 
+- **Lucas.** I had never used Snakemake before this project, so I learned how a workflow works where each step lists the files it needs and the files it makes, and Snakemake figures out the order from that. One thing that surprised me was that after a fresh clone Snakemake skipped some steps because all the files had about the same timestamp, so I had to set it up to rerun every step. I also learned how much Windows and Mac can differ. Git changed the line endings on Windows and that broke our checksums, and the default Python on Mac was too old to install our packages. The biggest lesson was that a project can work fine on your own laptop and still break on someone else's, so testing on a fresh clone is the only way to really know it works.
 
 ## Challenges
 
@@ -239,9 +240,7 @@ Ultimately, all of the challenges we faced emphasized that success in data scien
 
 ## Reproducing
 
-> **TODO (Lucas):** verify every step on a fresh clone, on both Windows and macOS, before the release. The steps below assume the Snakefile covers the whole pipeline through analysis. The current Snakefile stops at cleaning, so add rules for integration, the integrated quality check, and analysis first.
-
-**Requirements:** Git, and Python 3.12 (tested with 3.12.11). The pinned package versions in [`requirements.txt`](requirements.txt) need a recent Python, so older versions such as 3.9 will fail at install time. No API keys are needed.
+**Requirements:** Git and Python 3.12 (we tested with 3.12.10 and 3.12.11). The package versions are in [`requirements.txt`](requirements.txt). No API keys or accounts are needed.
 
 1. Clone the repository and check out the release:
 
@@ -251,11 +250,27 @@ Ultimately, all of the challenges we faced emphasized that success in data scien
    git checkout final-project
    ```
 
-2. Create and activate an environment with Python 3.12 (conda shown; any Python 3.12 environment works):
+2. Create and activate a Python 3.12 environment. Use either conda or venv.
+
+   With conda:
 
    ```bash
-   conda create -n datasci python=3.12 -y
-   conda activate datasci
+   conda create -n group3-is477-project python=3.12 -y
+   conda activate group3-is477-project
+   ```
+
+   With venv on Windows:
+
+   ```bash
+   python -m venv .venv
+   .venv\Scripts\activate
+   ```
+
+   With venv on macOS:
+
+   ```bash
+   python3 -m venv .venv
+   source .venv/bin/activate
    ```
 
 3. Install the dependencies:
@@ -270,16 +285,18 @@ Ultimately, all of the challenges we faced emphasized that success in data scien
    snakemake --cores 1
    ```
 
+   This runs the whole project with one command and takes about 15 seconds. The steps are in the [`Snakefile`](Snakefile) ([`config.yaml`](profiles/default/config.yaml) makes them all rerun every time). When it finishes it prints `11 of 11 steps (100%) done`.
+
    The workflow runs these stages in order, each as a separate script in [`scripts/`](scripts/):
 
    | Stage | Script | Output |
    |---|---|---|
-   | Acquire | `acquire_fred.py`, `acquire_noaa.py`, `acquire_fema.py` | `data/raw/` |
-   | Assess raw quality | `assess_raw_quality.py` | `results/raw_quality_report.md` |
-   | Clean | `clean_fred.py`, `clean_noaa.py`, `clean_fema.py` | `data/cleaned/` |
-   | Integrate | `integrate_data.py` | `data/integrated/state_month_panel.csv` |
-   | Assess integrated quality | `assess_integrated_quality.py` | `results/integrated_quality_report.md` |
-   | Analyze | [TODO (Yash): script name] | `results/` |
+   | Acquire | [`acquire_noaa.py`](scripts/acquire_noaa.py), [`acquire_fema.py`](scripts/acquire_fema.py), [`acquire_fred.py`](scripts/acquire_fred.py) | `data/raw/` |
+   | Assess raw quality | [`assess_raw_quality.py`](scripts/assess_raw_quality.py) | [`results/raw_quality_report.md`](results/raw_quality_report.md) |
+   | Clean | [`clean_fred.py`](scripts/clean_fred.py), [`clean_noaa.py`](scripts/clean_noaa.py), [`clean_fema.py`](scripts/clean_fema.py) | `data/cleaned/` |
+   | Integrate | [`integrate_data.py`](scripts/integrate_data.py) | [`data/integrated/state_month_panel.csv`](data/integrated/state_month_panel.csv) |
+   | Assess integrated quality | [`assess_integrated_quality.py`](scripts/assess_integrated_quality.py) | [`results/integrated_quality_report.md`](results/integrated_quality_report.md) |
+   | Analyze | [`findings.py`](scripts/findings.py) | result tables in `results/` and [`results/weather_employment.png`](results/weather_employment.png) |
 
 5. Verify raw data integrity: run this from the project root. Every file should report OK (macOS/Linux) or nothing but "Done" should print (Windows).
 
@@ -296,13 +313,11 @@ Ultimately, all of the challenges we faced emphasized that success in data scien
    Get-Content data/raw/checksums.sha256 | ForEach-Object { $h,$f = $_ -split '\s+',2; if ((Get-FileHash "data/raw/$f" -Algorithm SHA256).Hash -ne $h) { "MISMATCH $f" } }; "Done"
    ```
 
-**Notes:** raw data files are committed to the repository, and the acquisition scripts do not overwrite or re-download raw files that already exist, so results can be reproduced exactly. [TODO (Lucas): add the expected run time and how to force a re-download if someone wants fresh data.]
-
 ## Contribution statement
 
 - **Helen:** NOAA acquisition ([`acquire_noaa.py`](scripts/acquire_noaa.py)); the pre-integration quality assessment ([`assess_raw_quality.py`](scripts/assess_raw_quality.py)), including its extension to all 102 FRED series; the cleaning scripts for all three sources ([`clean_fred.py`](scripts/clean_fred.py), [`clean_noaa.py`](scripts/clean_noaa.py), [`clean_fema.py`](scripts/clean_fema.py)); the integration script ([`integrate_data.py`](scripts/integrate_data.py)), covering state-code mapping across the three sources, FEMA county-to-state-month aggregation, and the weather-related FEMA count; the post-integration quality assessment ([`assess_integrated_quality.py`](scripts/assess_integrated_quality.py)); and the Data quality and Data cleaning sections of this README.
 - **Sam:** FRED and OpenFEMA acquisition scripts ([`acquire_fred.py`](scripts/acquire_fred.py), [`acquire_fema.py`](scripts/acquire_fema.py)) with checksums and download dates, including fixing FRED blocking the download script; renaming the FEMA raw file to follow our naming rules; re-running FEMA cleaning on the final download and updating the affected numbers in this README; license and citation documentation in [`docs/data_sources_and_licenses.md`](docs/data_sources_and_licenses.md), the [`LICENSE`](LICENSE) file, and the Licenses section; checking the FRED copyright labels; the checksum verification steps in Reproducing; and the FRED and FEMA data profiles and data references. Also did the data dictionary and metadata
-- **Lucas:** [`Snakefile`](Snakefile), [`requirements.txt`](requirements.txt), [`.gitattributes`](.gitattributes), fresh-clone testing, the Reproducing section, and the project releases. [TODO (Lucas): add anything new from this week.]
+- **Lucas:** the [`Snakefile`](Snakefile) that runs all the steps from acquisition through analysis, [`profiles/default/config.yaml`](profiles/default/config.yaml), [`requirements.txt`](requirements.txt), and [`.gitattributes`](.gitattributes); fresh-clone testing of the full workflow; the Reproducing section; the software references; and the project releases.
 - **Yash:** project plan and status report management, modeling exploration, the analysis, and the Summary, Findings, Challenges, and Future work sections. ['scripts/findings.py'](.scripts/findings.py) and all of its outputs. 
 
 ## Licenses
@@ -322,8 +337,6 @@ Ultimately, all of the challenges we faced emphasized that success in data scien
 
 ## References
 
-> **TODO (Lucas):** add every package from `requirements.txt` that the scripts use.
-
 **Data**
 
 - Vose, R. S., et al. (2014). *NOAA Monthly U.S. Climate Divisional Database (NClimDiv)*. NOAA National Centers for Environmental Information. https://doi.org/10.7289/V5M32STR. Retrieved November 18, 2026.
@@ -334,7 +347,7 @@ Ultimately, all of the challenges we faced emphasized that success in data scien
 
 **Software**
 
-- Mölder, F., et al. (2021). Sustainable data analysis with Snakemake. *F1000Research, 10*, 33. https://doi.org/10.12688/f1000research.29032.2
-- McKinney, W. (2010). Data structures for statistical computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61.
+- Mölder, F., et al. (2021). Sustainable data analysis with Snakemake. *F1000Research, 10*, 33. https://doi.org/10.12688/f1000research.29032.2 (Snakemake version 9.27.2 used)
+- McKinney, W. (2010). Data structures for statistical computing in Python. *Proceedings of the 9th Python in Science Conference*, 56–61. https://doi.org/10.25080/Majora-92bf1922-00a (pandas version 3.1.1 used)
+- Hunter, J. D. (2007). Matplotlib: A 2D graphics environment. *Computing in Science & Engineering, 9*(3), 90–95. https://doi.org/10.1109/MCSE.2007.55 (matplotlib version 3.11.2 used)
 - Python Software Foundation. *Python* (version 3.12). https://www.python.org
-- [TODO (Lucas): remaining packages from `requirements.txt`, with versions.]
