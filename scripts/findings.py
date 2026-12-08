@@ -1,7 +1,7 @@
 import pandas as pd
 import matplotlib.pyplot as plt
 
-df = pd.read_csv("data/state_month_panel.csv") 
+df = pd.read_csv("data/integrated/state_month_panel.csv") 
 df["date"] = pd.to_datetime(df["year_month"])
 df = df.sort_values(["state", "date"]).reset_index(drop=True)
 df["month"] = df["date"].dt.month
