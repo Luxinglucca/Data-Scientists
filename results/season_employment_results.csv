@@ -1,0 +1,5 @@
+group,Extreme cold,Extreme heat,Weather disaster
+Fall,0.021,-0.006,-0.01
+Spring,-0.043,-0.045,-0.034
+Summer,-0.071,0.088,-0.049
+Winter,-0.137,0.099,-0.044

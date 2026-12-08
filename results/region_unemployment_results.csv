@@ -1,0 +1,5 @@
+group,Extreme cold,Extreme heat,Weather disaster
+Midwest,-0.001,-0.069,0.015
+Northeast,0.095,-0.026,-0.063
+South,0.016,0.11,0.051
+West,-0.02,-0.094,-0.05
