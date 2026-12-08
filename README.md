@@ -287,15 +287,15 @@ Several extensions would strengthen the analysis. First, lagged correlations and
 
 ## References
 
-> **TODO (Sam):** confirm the exact citation text for each source and fill in the retrieval dates from the `.meta.json` files. **TODO (Lucas):** add every package from `requirements.txt` that the scripts use.
+> **TODO (Lucas):** add every package from `requirements.txt` that the scripts use.
 
 **Data**
 
-- Vose, R. S., et al. (2014). *NOAA Monthly U.S. Climate Divisional Database (NClimDiv)*. NOAA National Centers for Environmental Information. https://doi.org/10.7289/V5M32STR. Retrieved [date].
-- Federal Emergency Management Agency. *OpenFEMA Dataset: Disaster Declarations Summaries, v2*. https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2. Retrieved [date]. This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.
+- Vose, R. S., et al. (2014). *NOAA Monthly U.S. Climate Divisional Database (NClimDiv)*. NOAA National Centers for Environmental Information. https://doi.org/10.7289/V5M32STR. Retrieved November 18, 2026.
+- Federal Emergency Management Agency. *OpenFEMA Dataset: Disaster Declarations Summaries, v2*. https://www.fema.gov/openfema-data-page/disaster-declarations-summaries-v2. Retrieved November 19, 2026. This product uses the Federal Emergency Management Agency's OpenFEMA API, but is not endorsed by FEMA.
 - U.S. Bureau of Labor Statistics. *2025 lapse in appropriations: revised release dates and notices*. https://www.bls.gov/bls/2025-lapse-revised-release-dates.htm
 - NOAA National Centers for Environmental Information. *nClimDiv state readme* (state code list). https://www.ncei.noaa.gov/monitoring-content/data/us/climdiv/monthly/current/state-readme.txt
-- U.S. Bureau of Labor Statistics. *Unemployment Rate* and *All Employees: Total Nonfarm* series for the 50 states and DC, retrieved from FRED, Federal Reserve Bank of St. Louis. https://fred.stlouisfed.org. Retrieved [date].
+- U.S. Bureau of Labor Statistics. *Unemployment Rate* ([ST]UR) and *All Employees: Total Nonfarm* ([ST]NA) for the 50 states and DC, retrieved from FRED, Federal Reserve Bank of St. Louis; https://fred.stlouisfed.org/series/ILUR (example series), November 19, 2026.
 
 **Software**
 
