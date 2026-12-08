@@ -210,7 +210,8 @@ Furthermore, seeing as most of this project was centered around data curation (s
 
 **Lessons learned.** > **TODO (all):**
 
-- **Yash.** An important lesson I learned from this project was how to work within the GitHub workspace, including how to commit files, changes, and edit things within Git itself. Working in this collaborative environment with limited experience created many hurdles for me, but enabled me to become far more familiar with the tool. Additionally another lesson I learned was getting into the habit of commenting on code aggressively. Sometimes I would get lost in my own scrips / coding because I didn't know where to find certain statements. This immensely improves reproducibility and allows for peace of mind working through the project. 
+- **Yash.** An important lesson I learned from this project was how to work within the GitHub workspace, including how to commit files, changes, and edit things within Git itself. Working in this collaborative environment with limited experience created many hurdles for me, but enabled me to become far more familiar with the tool. Additionally another lesson I learned was getting into the habit of commenting on code aggressively. Sometimes I would get lost in my own scrips / coding because I didn't know where to find certain statements. This immensely improves reproducibility and allows for peace of mind working through the project.
+- **Helen.** I learned to rerun our data quality checks every time the project changes. Our first quality report was made before the FRED data was downloaded, so it skipped FRED without telling us. I also learned to test the project on a clean copy early, and to check our assumptions against the actual data. We assumed NOAA had no Hawaii data, but it does, and small differences between our computers (Python versions, file paths, and line endings) caused problems that only showed up on someone else's machine.
 
 ## Challenges
 
