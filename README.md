@@ -247,7 +247,20 @@ Several extensions would strengthen the analysis. First, lagged correlations and
    | Assess integrated quality | `assess_integrated_quality.py` | `results/integrated_quality_report.md` |
    | Analyze | [TODO (Yash): script name] | `results/` |
 
-5. Verify raw data integrity: [TODO (Sam): give the exact checksum verification command for `data/raw/checksums.sha256`, for both macOS/Linux and Windows].
+5. Verify raw data integrity: run this from the project root. Every file should report OK (macOS/Linux) or nothing but "Done" should print (Windows).
+
+   macOS:
+   ```
+   cd data/raw && shasum -a 256 -c checksums.sha256
+   ```
+   Linux:
+   ```
+   cd data/raw && sha256sum -c checksums.sha256
+   ```
+   Windows (PowerShell):
+   ```
+   Get-Content data/raw/checksums.sha256 | ForEach-Object { $h,$f = $_ -split '\s+',2; if ((Get-FileHash "data/raw/$f" -Algorithm SHA256).Hash -ne $h) { "MISMATCH $f" } }; "Done"
+   ```
 
 **Notes:** raw data files are committed to the repository, and the acquisition scripts do not overwrite or re-download raw files that already exist, so results can be reproduced exactly. [TODO (Lucas): add the expected run time and how to force a re-download if someone wants fresh data.]
 
