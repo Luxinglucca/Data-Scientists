@@ -104,7 +104,7 @@ axes[1].set_title("Nonfarm employment")
 axes[1].set_ylabel("Difference in growth (percentage points)")
 fig.suptitle("Labor market changes after extreme weather vs. comparison months")
 plt.tight_layout()
-plt.savefig("weather_employment.png")
+plt.savefig("results/weather_employment.png")
 plt.show()
 
 # Display preliminary findings as named pandas DataFrames
@@ -133,19 +133,6 @@ region_unemployment_results = regional[regional["outcome"] == "unemployment"].pi
     index="group", columns="event", values="difference")[events].round(3)
 season_unemployment_results = seasonal[seasonal["outcome"] == "unemployment"].pivot(
     index="group", columns="event", values="difference")[events].round(3)
-
-print("Unemployment rate changes (percentage points)")
-display(unemployment_results)
-print("Nonfarm employment growth differences (percentage points)")
-display(employment_results)
-print("One-month employment growth differences by region")
-display(region_results)
-print("One-month employment growth differences by season")
-display(season_results)
-print("One-month unemployment rate changes by region")
-display(region_unemployment_results)
-print("One-month unemployment rate changes by season")
-display(season_unemployment_results)
 
 # Export overall and subgroup results
 overall.to_csv("results/overall_results.csv", index=False)
