@@ -82,9 +82,6 @@ subgroups = pd.concat(subgroup_results, ignore_index=True)
 print("\nSEASON AND REGION RESULTS (1, 3 AND 6 MONTHS)")
 print(subgroups[subgroups["month"].isin([1, 3, 6])].round(3).to_string(index=False))
 
-overall.to_csv("overall_results.csv", index=False)
-subgroups.to_csv("season_region_results.csv", index=False)
-
 # Plot results into interpretable figure
 fig, axes = plt.subplots(1, 2, figsize=(12, 5))
 for i, outcome in enumerate(["unemployment", "employment"]):
@@ -105,7 +102,6 @@ axes[1].set_ylabel("Difference in growth (percentage points)")
 fig.suptitle("Labor market changes after extreme weather vs. comparison months")
 plt.tight_layout()
 plt.savefig("results/weather_employment.png")
-plt.show()
 
 # Display preliminary findings as named pandas DataFrames
 results = overall[overall["month"] > 0]
