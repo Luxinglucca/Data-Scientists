@@ -1,7 +1,5 @@
 # How Weather and Disasters Affect State Employment
 
-> **Before the final release:** run `grep -n "TODO" README.md` and make sure nothing is left. Every `TODO` has an owner in parentheses. Delete these instruction blockquotes as you finish each section. Word limits are in HTML comments at the top of each section (invisible on GitHub).
-
 ## Contributors
 
 - Helen Tur ([@turhelen](https://github.com/turhelen)) — NOAA acquisition, raw quality assessment, cleaning, integration, integrated quality assessment
